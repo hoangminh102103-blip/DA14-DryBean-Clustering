@@ -246,3 +246,17 @@ if STATIC_DIR.exists():
 @app.get("/", include_in_schema=False)
 def trang_chu():
     return FileResponse(str(STATIC_DIR / "index.html"))
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    print("Đang khởi chạy ứng dụng web DA-14 tại: http://127.0.0.1:8000")
+    print("Tài liệu API (Swagger UI):             http://127.0.0.1:8000/docs")
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
