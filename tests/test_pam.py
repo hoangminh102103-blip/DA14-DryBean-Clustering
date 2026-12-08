@@ -14,7 +14,7 @@ from data.nap import doc_va_kiem_ke
 from data.tien_xu_ly import chuan_bi, lay_mau_con
 from models.khoang_cach import ma_tran_khoang_cach
 from models.kmeans import kmeans
-from models.pam import build, chi_phi, gan_medoid, pam, swap, swap_tho
+from models.pam import build, chi_phi, clara, gan_medoid, pam, swap, swap_tho
 
 
 def _ty_le_trung_hoan_vi(y_a: np.ndarray, y_b: np.ndarray) -> float:
@@ -176,3 +176,23 @@ def test_pam_khop_thu_vien_kmedoids_1000_hat():
     # gan_medoid khớp nhãn nội mẫu con (trừ các ca khoảng cách hòa tuyệt đối nếu có)
     nhan_gan = gan_medoid(X_sub, X_sub[res_ours["medoid"]])
     assert _ty_le_trung_hoan_vi(res_ours["nhan"], nhan_gan) >= 0.999
+
+
+def test_clara_chay_duoc_va_giam_chi_phi():
+    """Kiểm chứng biến thể CLARA tự viết: chạy nhiều mẫu con và chọn bộ medoid chi phí toàn cục tốt hơn."""
+    rng = np.random.default_rng(2026)
+    X = np.vstack(
+        [
+            rng.normal(loc=-4.0, scale=0.5, size=(80, 4)),
+            rng.normal(loc=0.0, scale=0.5, size=(80, 4)),
+            rng.normal(loc=4.0, scale=0.5, size=(80, 4)),
+        ]
+    )
+    res_1 = clara(X, k=3, n_mau=60, so_lan=1, seed=2026)
+    res_5 = clara(X, k=3, n_mau=60, so_lan=5, seed=2026)
+
+    assert len(res_5["medoid"]) == 3
+    assert len(res_5["nhan"]) == len(X)
+    assert len(set(res_5["medoid"])) == 3
+    # Chạy 5 mẫu con có chi phí toàn cục nhỏ hơn hoặc bằng chạy 1 mẫu con (trên cùng chuỗi seed)
+    assert res_5["chi_phi"] <= res_1["chi_phi"] + 1e-12

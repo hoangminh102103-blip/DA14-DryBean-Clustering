@@ -1,3 +1,28 @@
+"""Tính khoảng cách Euclid theo khối (tiết kiệm RAM), Hệ số bóng Silhouette tự viết và đo bộ nhớ.
+
+=============================================================================
+HIỂU NHANH 2 Ý TƯỞNG LỚN TRONG FILE NÀY
+=============================================================================
+1. Tại sao phải tính khoảng cách THEO KHỐI (`euclid_theo_khoi`)?
+   - Bộ dữ liệu có 13.611 hạt đậu. Nếu dựng cả ma trận khoảng cách 13.611 × 13.611
+     kiểu `float64` (8 byte/ô), ta tốn: 13.611² × 8 ≈ 1,48 GB RAM CHỈ cho 1 ma trận!
+   - Chia thành từng khối `co_khoi = 1024` dòng một lúc giúp RAM dùng chỉ còn vài MB.
+   - Dùng hằng đẳng thức đại số:  ||a - b||² = ||a||² + ||b||² - 2·(a · b)
+     để tính bằng phép nhân ma trận `Ac @ Bc.T` (BLAS C cực nhanh) thay vì vòng lặp Python.
+
+2. Hệ số bóng (Silhouette Score) tự viết hoạt động thế nào?
+   - Khác với ARI, Silhouette KHÔNG NHÌN NHÃN GIỐNG THẬT. Nó chấm điểm mỗi hạt `i` từ -1 đến +1:
+       + `a(i)` = khoảng cách trung bình từ hạt `i` tới các hạt CÙNG CỤM (càng nhỏ càng gọn).
+       + `b(i)` = khoảng cách trung bình từ hạt `i` tới cụm HÀNG XÓM GẦN NHẤT (càng lớn càng tách biệt).
+       + `s(i) = (b(i) - a(i)) / max(a(i), b(i))`
+   - Nếu `s(i)` gần `+1`: hạt nằm gọn trong cụm của mình và rất xa cụm hàng xóm (tốt).
+   - Nếu `s(i)` gần `0`: hạt nằm ngay vùng biên nhập nhằng giữa 2 cụm.
+   - Nếu `s(i) < 0`: hạt có thể bị gán nhầm cụm!
+   - Mẹo tăng tốc: Dùng ma trận `one_hot` (n × k, chỉ gồm 0 và 1) rồi nhân `khoi @ one_hot`
+     để tính TỔNG khoảng cách từ mỗi hạt tới TỪNG CỤM trong đúng 1 phép nhân ma trận!
+=============================================================================
+"""
+
 from __future__ import annotations
 
 import gc
@@ -20,7 +45,15 @@ def euclid_theo_khoi(
     binh_phuong: bool = False,
     kiem_tra_gan: bool = True,
 ) -> Iterator[tuple[int, int, np.ndarray]]:
-    """Sinh từng khối ma trận khoảng cách Euclid giữa A và B theo kích thước co_khoi."""
+    """Sinh từng khối ma trận khoảng cách Euclid giữa `A` và `B` (trả về `(i0, i1, khoi)`).
+
+    Lưu ý kỹ thuật chống sai số dấu phẩy động:
+    - Khi dùng công thức `||a||² + ||b||² - 2 a·b` trên số rất lớn (như Area = 250.000),
+      hai số lớn trừ nhau có thể bị sai số làm tròn (catastrophic cancellation).
+    - Ta khắc phục bằng 2 bước:
+      (1) Trừ trung bình chung `mu` trước khi tính (dịch cùng hệ trục -> khoảng cách không đổi!).
+      (2) Với các cặp quá gần nhau (`d2` rất nhỏ), tính lại trực tiếp bằng `sum((a - b)²)`.
+    """
     if co_khoi <= 0:
         raise ValueError("co_khoi phải lớn hơn 0.")
 
@@ -28,11 +61,12 @@ def euclid_theo_khoi(
     tu_doi_xung = B is None
     B_arr = A_arr if tu_doi_xung else np.asarray(B, dtype=np.float64)
 
-    # Trừ trung bình chung trước để giảm triệt tiêu số học khi dữ liệu có thang đo lớn
+    # Bước 1: Dịch cả A và B về quanh trung bình chung `mu` để giảm sai số số học
     mu = B_arr.mean(axis=0)
     Ac = A_arr - mu
     Bc = B_arr - mu
 
+    # Tính trước bình phương độ dài ||a||² và ||b||² một lần duy nhất
     a2 = np.sum(Ac * Ac, axis=1)
     b2 = np.sum(Bc * Bc, axis=1)
     Bc_T = Bc.T
@@ -41,10 +75,11 @@ def euclid_theo_khoi(
     n_a = len(A_arr)
     for i0 in range(0, n_a, co_khoi):
         i1 = min(i0 + co_khoi, n_a)
+        # Hằng đẳng thức: ||Ac - Bc||² = ||Ac||² + ||Bc||² - 2 * Ac @ Bc.T
         d2 = a2[i0:i1, None] + b2[None, :] - 2.0 * (Ac[i0:i1] @ Bc_T)
-        d2 = np.maximum(d2, 0.0)
+        d2 = np.maximum(d2, 0.0)  # Tránh số âm rất nhỏ (-1e-15) trước khi lấy căn bậc hai
 
-        # Khử sai số triệt tiêu cho các cặp rất gần nhau hoặc trùng lặp
+        # Bước 2: Tính trực tiếp cho các cặp quá gần / trùng nhau để độ chính xác đạt tuyệt đối
         if kiem_tra_gan or scale_max >= 1e4:
             if scale_max >= 1e4:
                 nguong_gan = 1e-8 * (a2[i0:i1, None] + b2[None, :] + 1.0)
@@ -55,6 +90,7 @@ def euclid_theo_khoi(
                 diff = A_arr[i0 + r_idx] - B_arr[c_idx]
                 d2[r_idx, c_idx] = np.sum(diff * diff, axis=1)
 
+        # Nếu tính khoảng cách từ tập A tới chính nó -> đường chéo chính luôn bằng 0
         if tu_doi_xung:
             hang = np.arange(i1 - i0)
             d2[hang, i0 + hang] = 0.0
@@ -68,7 +104,11 @@ def ma_tran_khoang_cach(
     co_khoi: int = 1024,
     max_n: int | None = 6000,
 ) -> np.ndarray:
-    """Tính ma trận khoảng cách Euclid n×n dạng float64 (khuyến nghị n <= 5.000)."""
+    """Dựng ma trận khoảng cách Euclid `n × n` dạng float64 (có khóa an toàn RAM `max_n`).
+
+    - Tham số `max_n = 6000` ngăn chương trình vô tình dựng ma trận 13.611 × 13.611 (~1,48 GB)
+      gây treo máy; khi đó sẽ ném lỗi `MemoryError` rõ ràng.
+    """
     X_arr = np.asarray(X, dtype=np.float64)
     n = len(X_arr)
     if max_n is not None and n > max_n:
@@ -81,6 +121,7 @@ def ma_tran_khoang_cach(
     for i0, i1, khoi in euclid_theo_khoi(X_arr, None, co_khoi=co_khoi, binh_phuong=False):
         D[i0:i1] = khoi
 
+    # Ép đối xứng hoàn hảo D = 0.5*(D + D.T) và đường chéo = 0
     np.fill_diagonal(D, 0.0)
     D = 0.5 * (D + D.T)
     np.fill_diagonal(D, 0.0)
@@ -92,7 +133,7 @@ def gan_gan_nhat(
     tam: np.ndarray,
     co_khoi: int = 4096,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Gán mỗi điểm trong X vào tâm/medoid gần nhất, trả về (nhan, d_min)."""
+    """Gán mỗi hạt đậu trong `X` vào tâm/medoid gần nhất trong `tam`, trả về `(nhan, d_min)`."""
     X_arr = np.asarray(X, dtype=np.float64)
     tam_arr = np.asarray(tam, dtype=np.float64)
     n = len(X_arr)
@@ -113,38 +154,49 @@ def silhouette_theo_khoi(
     nhan: np.ndarray,
     co_khoi: int = 1024,
 ) -> tuple[np.ndarray, float]:
-    """Tính hệ số bóng từng điểm và trung bình với bộ nhớ O(co_khoi × n)."""
+    """Tính Hệ số bóng (Silhouette) từng điểm và trung bình bằng NumPy với RAM chỉ O(co_khoi × n).
+
+    Quy ước đề tài: Luôn truyền đúng không gian `X` đang gom cụm (hoặc không gian 16D quy chiếu chung
+    khi vẽ Hình 10 so sánh công bằng các chiều PCA).
+    """
     X_arr = np.asarray(X, dtype=np.float64)
     nhan_arr = np.asarray(nhan)
     n = len(X_arr)
     if n == 0:
         return np.array([], dtype=np.float64), 0.0
 
+    # Đánh số lại nhãn cụm thành 0..k-1 liên tục
     _, inv = np.unique(nhan_arr, return_inverse=True)
     k = int(inv.max()) + 1
     if k < 2 or n < 2:
+        # Không thể tính Silhouette nếu chỉ có 1 cụm duy nhất -> trả về 0
         s_zero = np.zeros(n, dtype=np.float64)
         return s_zero, 0.0
 
-    counts = np.bincount(inv, minlength=k).astype(np.float64)
-    one_hot = np.eye(k, dtype=np.float64)[inv]  # (n, k)
+    counts = np.bincount(inv, minlength=k).astype(np.float64)  # Số hạt trong mỗi cụm
+    one_hot = np.eye(k, dtype=np.float64)[inv]  # Ma trận chỉ báo (n, k): ô (j, c) = 1 nếu hạt j thuộc cụm c
     s_i = np.zeros(n, dtype=np.float64)
 
     for i0, i1, khoi in euclid_theo_khoi(X_arr, None, co_khoi=co_khoi, binh_phuong=False):
         m = i1 - i0
-        tong_cum = khoi @ one_hot  # (m, k)
-        g = inv[i0:i1]
+        # Nhân ma trận: tong_cum[i, c] = tổng khoảng cách từ hạt i tới TẤT CẢ các hạt thuộc cụm c
+        tong_cum = khoi @ one_hot  # cỡ (m, k)
+        g = inv[i0:i1]  # Cụm hiện tại của từng hạt trong khối
         hang = np.arange(m)
 
+        # 1. Tính a(i): khoảng cách trung bình tới các hạt KHÁC cùng cụm (chia cho counts - 1)
+        #    Nếu cụm chỉ có duy nhất 1 hạt -> quy ước s(i) = 0 (giống scikit-learn)
         so_cung = counts[g]
         a = np.zeros(m, dtype=np.float64)
         nhieu_hon_1 = so_cung > 1.0
         a[nhieu_hon_1] = tong_cum[hang[nhieu_hon_1], g[nhieu_hon_1]] / (so_cung[nhieu_hon_1] - 1.0)
 
+        # 2. Tính b(i): khoảng cách trung bình NHỎ NHẤT tới một cụm KHÁC (cụm hàng xóm gần nhất)
         tb_cac_cum = tong_cum / counts[None, :]
-        tb_cac_cum[hang, g] = np.inf
+        tb_cac_cum[hang, g] = np.inf  # Bỏ qua chính cụm của mình khi tìm min
         b = np.min(tb_cac_cum, axis=1)
 
+        # 3. Công thức Silhouette: s(i) = (b(i) - a(i)) / max(a(i), b(i))
         mau = np.maximum(a, b)
         s_khoi = np.zeros(m, dtype=np.float64)
         hop_le = nhieu_hon_1 & (mau > 0.0)
@@ -159,7 +211,11 @@ def silhouette_nhieu_phan_hoach(
     ds_nhan: Sequence[np.ndarray],
     co_khoi: int = 1024,
 ) -> list[float]:
-    """Tính đồng thời silhouette trung bình cho nhiều phân hoạch trên cùng X trong 1 lượt quét khối."""
+    """Tính đồng thời Silhouette trung bình cho NHIỀU phân hoạch trên cùng `X` chỉ trong 1 lượt quét khối.
+
+    Ý tưởng tối ưu: Thay vì tính lại khoảng cách Euclid `khoi` lặp đi lặp lại cho từng phân hoạch,
+    ta ghép ngang các ma trận `one_hot` thành 1 ma trận lớn rồi nhân `khoi @ one_hot_tong` một lần!
+    """
     X_arr = np.asarray(X, dtype=np.float64)
     n = len(X_arr)
     if not ds_nhan:
@@ -185,7 +241,7 @@ def silhouette_nhieu_phan_hoach(
     if not meta:
         return ket_qua
 
-    one_hot_tong = np.hstack(cac_one_hot)  # (n, sum_k)
+    one_hot_tong = np.hstack(cac_one_hot)  # (n, tong_so_cum)
     tong_s = np.zeros(len(meta), dtype=np.float64)
 
     for i0, i1, khoi in euclid_theo_khoi(X_arr, None, co_khoi=co_khoi, binh_phuong=False):
@@ -223,7 +279,11 @@ def do_bo_nho(
     co_khoi: int = 1024,
     duong_dan_luu: Path | str | None = DEFAULT_MEMORY_CSV,
 ) -> pd.DataFrame:
-    """Đo bộ nhớ thực tế (psutil RSS) khi dựng ma trận khoảng cách n×n float64."""
+    """Đo dung lượng RAM thực tế (psutil RSS) khi dựng ma trận khoảng cách `n × n` (Bước B4).
+
+    Kết quả bảng này là căn cứ định lượng để quyết định chọn mẫu con phân tầng `n = 3.000`
+    (~68,7 MB/ma trận) thay vì dựng ma trận đầy đủ `13.611 × 13.611` (~1,48 GB).
+    """
     from experiments.cau_hinh import HAT_GIONG
 
     proc = psutil.Process(os.getpid())
@@ -236,7 +296,7 @@ def do_bo_nho(
         gc.collect()
         rss_truoc = proc.memory_info().rss
         D = ma_tran_khoang_cach(X_tmp, co_khoi=co_khoi, max_n=None)
-        # Chạm toàn bộ vùng nhớ để hệ điều hành ghi nhận RSS thực tế
+        # Đọc chạm vào vùng nhớ để hệ điều hành Windows ghi nhận RSS thật
         _ = float(D[0, 0] + D[-1, -1])
         rss_sau = proc.memory_info().rss
         ram_con_trong = psutil.virtual_memory().available

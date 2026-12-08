@@ -1,107 +1,113 @@
-# DA14-DryBean: Phân cụm 7 giống đậu khô (Mean vs. Medoid)
+# DA-14: Bảy giống đậu khô nhìn từ bóng của chúng — Tâm trung bình hay Medoid?
 
-Đồ án kết thúc học phần: **DA-14 — Bảy giống đậu khô nhìn từ bóng của chúng: tâm trung bình hay medoid?**
+Đồ án kết thúc học phần **Học máy** · Lớp **15DHTH07** · Nhóm **03** · Học kỳ 1, năm học 2026–2027.
 
-## 1. Tải và chuẩn bị dữ liệu
-
-1. Truy cập kho dữ liệu UCI và tải bộ **Dry Bean Dataset**:
-   - **Link tải:** https://archive.ics.uci.edu/dataset/602/dry+bean+dataset
-2. Giải nén tệp vừa tải về và đưa thư mục `DryBeanDataset` vào đúng đường dẫn `data/raw/` trong dự án:
-   ```text
-   DA14-DryBean/
-   └── data/
-       └── raw/
-           └── DryBeanDataset/
-               ├── Dry_Bean_Dataset.arff
-               └── Dry_Bean_Dataset.xlsx
-   ```
+> **Tóm tắt dễ hiểu:** Cho **13.611 hạt đậu khô** thuộc **7 giống** (chỉ biết 16 số đo hình học từ ảnh bóng 2D, **không biết nhãn**). Ta so sánh hai cách máy tự gom nhóm không giám sát: **K-Means** (lấy tâm trung bình *"hạt ảo"*) và **K-Medoids / PAM** (chọn đúng một *"hạt thật"* nằm giữa cụm), đồng thời kiểm tra vai trò của **giảm chiều PCA (qua SVD)** khi dữ liệu có 21 cặp đặc trưng tương quan `|r| > 0,9` và khi tiêm **1% ngoại lai nhân tạo**.
 
 ---
 
-## 2. Cài đặt môi trường ảo (Dành cho thành viên mới clone dự án)
+## 1. Ba lệnh tái tạo TOÀN BỘ kết quả và hình vẽ trong báo cáo
 
-1. Tại thư mục gốc của dự án, nháy đúp chuột vào tệp **`setup.bat`** (hoặc chạy lệnh `.\setup.bat` trong Terminal) để hệ thống tự động tạo môi trường ảo `.venv` và cài đặt toàn bộ thư viện trong `requirements.txt`.
-2. Mở thư mục dự án bằng **VS Code**, nhấn tổ hợp phím **`Ctrl + Shift + P`** -> gõ **`Python: Select Interpreter`**.
-3. Chọn dòng có đường dẫn **`.\.venv\Scripts\python.exe`** để kích hoạt môi trường ảo.
-4. Mở Terminal mới trong VS Code (`Ctrl + ~`), đảm bảo thấy chữ `(.venv)` xuất hiện ở đầu dòng lệnh trước khi chạy code.
+Trên máy sạch (đã cài Python ≥ 3.10), chỉ cần chạy đúng **3 lệnh**:
+
+```powershell
+pip install -r requirements.txt
+python experiments/chay.py --tat-ca
+python analysis/ve_hinh.py
+```
+
+- Lệnh 1: Cài đầy đủ các thư viện đã ghim phiên bản trong `requirements.txt`.
+- Lệnh 2: Tự động tải bộ dữ liệu **UCI Dry Bean (ID 602)** nếu máy chưa có, chạy toàn bộ thí nghiệm 10 seeds (`20262027..20262036`), đo bộ nhớ, tiêm ngoại lai công bằng, kiểm định Wilcoxon, khảo sát nhóm đặc trưng, mở rộng Mahalanobis, mốc trên Random Forest và lưu toàn bộ số liệu CSV/JSON vào `results/bang/` + mô hình nén vào `app/models/`. *(Gợi ý: có thể thêm `--workers 4` để chạy nhanh hơn, hoặc `--nhanh` để chạy kiểm tra nhanh trong ~15 giây).*
+- Lệnh 3: Sinh toàn bộ **14 hình vẽ** cho báo cáo vào `results/hinh/` từ dữ liệu và kết quả trong `results/` (chạy lại không cần huấn luyện lại).
+
+### Chạy kiểm thử tự động (kiểm chứng bản tự viết khớp `scikit-learn` & `kmedoids`)
+
+```powershell
+python -m pytest -v
+```
+
+### Khởi chạy ứng dụng web minh họa 6 màn hình (FastAPI, chạy 100% offline)
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Sau đó mở trình duyệt tại:
+- Ứng dụng 6 màn hình: `http://127.0.0.1:8000`
+- Tài liệu API tự sinh (Swagger UI): `http://127.0.0.1:8000/docs`
+
+*(Chi tiết kiến trúc 6 màn hình và hướng dẫn chạy offline xem tại [`app/README_APP.md`](app/README_APP.md)).*
 
 ---
 
-## 3. Quy trình chạy từng bước
+## 2. Cấu trúc thư mục chuẩn (theo tài liệu 07b)
 
-### Bước 1: Nạp dữ liệu và kiểm kê trung thực
-
-Chạy lệnh sau tại thư mục gốc `DA14-DryBean`:
-
-```powershell
-python data/nap.py
+```text
+do_an_DA14/ (thư mục làm việc cục bộ: Do_an_cuoiky/)
+├── README.md                      # 3 lệnh tái tạo toàn bộ kết quả & hướng dẫn chạy
+├── requirements.txt               # Ghim phiên bản thư viện (numpy==, pandas==, ...)
+├── .gitignore                     # Chặn .venv, __pycache__, data/raw/*; giữ results/ & app/models/
+├── data/
+│   ├── nap.py                     # Tải & kiểm kê dữ liệu gốc UCI Dry Bean (13.611 × 16)
+│   ├── tien_xu_ly.py              # Chia phân tầng, chuẩn hóa chống rò rỉ, tiêm ngoại lai
+│   └── raw/                       # Dữ liệu gốc cục bộ (KHÔNG đưa lên kho mã nộp)
+├── models/
+│   ├── khoang_cach.py             # Khoảng cách Euclid theo khối, Silhouette tự viết, đo RAM
+│   ├── pam.py                     # K-Medoids (PAM: BUILD + SWAP vector hóa) & CLARA tự viết
+│   ├── kmeans.py                  # K-Means + khởi tạo K-Means++ tự viết bằng NumPy
+│   ├── pca.py                     # PCA qua SVD tự viết (trừ trung bình, chiếu, dựng ngược)
+│   ├── mahalanobis.py             # Hướng mở rộng A: Mahalanobis, nghịch đảo giả SVD, cond(Cov)
+│   └── doi_chieu.py               # Bản đối chiếu scikit-learn/kmedoids (CHỈ dùng kiểm chứng)
+├── experiments/
+│   ├── cau_hinh.py                # Toàn bộ hạt giống (HAT_GIONG=20262027) & siêu tham số
+│   └── chay.py                    # Pipeline thực nghiệm đầy đủ, ghi CSV/JSON vào results/
+├── analysis/
+│   ├── kham_pha.py                # 6 biểu đồ EDA (hinh_01..hinh_06) & bảng 21 cặp |r| > 0,9
+│   └── ve_hinh.py                 # Sinh toàn bộ hình thực nghiệm (hinh_07..hinh_14) từ results/
+├── tests/
+│   ├── test_tien_xu_ly.py         # Kiểm chứng chia phân tầng, chống rò rỉ, tiêm ngoại lai
+│   ├── test_khoang_cach.py        # Kiểm chứng Euclid & Silhouette khớp scipy/sklearn
+│   ├── test_pam.py                # Kiểm chứng ví dụ tay 6 hạt, SWAP giảm đơn điệu, CLARA, khớp kmedoids
+│   ├── test_pca_kmeans.py         # Kiểm chứng PCA, K-Means, ARI, NMI khớp scikit-learn
+│   ├── test_mahalanobis.py        # Kiểm chứng Mahalanobis khớp scipy & số điều kiện
+│   ├── test_chay.py               # Kiểm chứng tiêm ngoại lai công bằng & mốc trên RF
+│   └── test_app_api.py            # Kiểm chứng toàn bộ API & Màn 6 của ứng dụng FastAPI 6 màn hình
+├── results/
+│   ├── bang/                      # Toàn bộ bảng CSV/JSON thực nghiệm (10 seeds, Mean ± SD)
+│   └── hinh/                      # 14 biểu đồ độ phân giải 300 DPI cho báo cáo
+├── app/
+│   ├── main.py                    # Máy chủ FastAPI nạp mô hình & phục vụ 6 màn hình offline
+│   ├── state.py                   # Nạp mô hình từ app/models/ (không huấn luyện lúc khởi động)
+│   ├── models/                    # 6 tệp mô hình đã huấn luyện & nén (scaler, pca, pam, kmeans, raw, rf)
+│   ├── api/                       # Các router: du_lieu, du_doan, huan_luyen, giam_chieu, ket_qua
+│   ├── screenshots/               # Ảnh chụp 6 màn hình ứng dụng (nhúng vào README_APP.md)
+│   ├── static/                    # Giao diện HTML/CSS/JS thuần (100% offline, không CDN)
+│   └── README_APP.md              # Tài liệu ứng dụng web & 3 lệnh chạy offline
+└── bao_cao/
+    ├── Bao_Cao_Cuoi_Ky_DA14_Nhom03.md         # Báo cáo đồ án cuối kỳ đầy đủ (15–25 trang)
+    ├── Bao_Cao_DA14_DryBean_Buoc1.md          # Kiểm kê dữ liệu Bước 1 (tự sinh từ data/nap.py)
+    └── Bao_Cao_DA14_DryBean_Buoc2.md          # Nhận xét 6 hình EDA (tự sinh từ analysis/kham_pha.py)
 ```
 
-- **Kết quả đầu ra:**
-  - Terminal hiển thị đầy đủ 7 thông số kiểm kê (xác nhận cột `Class`, tách 16 đặc trưng số, bảng `Min–Max`, kiểu dữ liệu, số ô khuyết, số bản ghi trùng lặp, phân bố lớp và đối chiếu số liệu với đề tài).
-  - Tự động sinh tệp báo cáo: `bao_cao/Bao_Cao_DA14_DryBean_Buoc1.md`.
+---
 
-### Bước 2: Khám phá và trực quan hóa dữ liệu (EDA)
+## 3. Kết quả chính (10 seeds `20262027..20262036`, `n = 3.000/seed`, `k = 7`)
 
-Chạy lệnh sau tại thư mục gốc `DA14-DryBean`:
+| Cấu hình | ARI K-Medoids (PAM) | ARI K-Means | Wilcoxon `p` | Nhận xét ngắn |
+|---|---:|---:|---:|---|
+| Baseline 1 cụm (sàn) | `0.000 ± 0.000` | `0.000 ± 0.000` | — | Điểm neo sàn bắt buộc |
+| K-Means chưa chuẩn hóa | — | `0.379 ± 0.011` | — | Thất bại do `Area` lớn gấp ~250.000× `Solidity` |
+| Chuẩn hóa 16D — **Dữ liệu sạch** | **`0.695 ± 0.015`** | `0.665 ± 0.007` | **`0.00195`** | PAM cao hơn có ý nghĩa thống kê |
+| Chuẩn hóa 16D — **Tiêm 1% ngoại lai** | **`0.689 ± 0.016`** (`Δ=-0.006`) | `0.598 ± 0.064` (`Δ=-0.067`) | **`0.00195`** | **K-Means tụt gấp 11× PAM!** |
+| PCA `d = 7` (99,6% PS) — Sạch | **`0.695 ± 0.011`** | `0.666 ± 0.007` | — | Đỉnh ARI của PAM (gọn hơn 16D) |
+| PCA `d = 4` (95,0% PS) — Sạch | `0.626 ± 0.029` | `0.659 ± 0.007` | `0.00586` | Cắt PC5–PC7 làm mất thông tin tách giống |
+| Mở rộng A: Mahalanobis SVD (`pinv`) | `0.489 ± 0.047` | — | — | Làm trắng khuếch đại nhiễu trục nhỏ |
+| Mốc trên có giám sát (Random Forest 16D) | — | Test Acc `92.03%`, `ARI = 0.810` | — | Mốc trần khi biết trước nhãn |
 
-```powershell
-python analysis/kham_pha.py
-```
+---
 
-- **Kết quả đầu ra:**
-  - Tự động xuất **6 biểu đồ** (thuộc 6 loại trực quan hóa khác nhau) lưu vào thư mục `results/hinh/`:
-    1. `hinh_01_heatmap_tuong_quan.png` (Bản đồ nhiệt tương quan $16 \times 16$)
-    2. `hinh_02_boxplot_kich_thuoc.png` (Biểu đồ hộp 4 đặc trưng kích thước theo 7 giống)
-    3. `hinh_03_scatter_area_perimeter.png` (Biểu đồ phân tán Diện tích theo Chu vi)
-    4. `hinh_04_phuong_sai_tich_luy_pca.png` (Đường phương sai giải thích tích lũy qua PCA)
-    5. `hinh_05_bar_so_luong_giong_dau.png` (Biểu đồ cột số lượng hạt từng giống)
-    6. `hinh_06_kde_ty_le_khung_hinh.png` (Đường cong mật độ xác suất tỷ lệ khung hình)
-  - Lưu bảng liệt kê đủ 21 cặp đặc trưng có tương quan tuyệt đối $|r| > 0.9$ tại `results/bang/bang_21_cap_tuong_quan_tren_09.csv`.
-  - Tự động sinh tệp báo cáo kèm nhận xét chi tiết cho từng biểu đồ: `bao_cao/Bao_Cao_DA14_DryBean_Buoc2.md`.
+## 4. Cài đặt môi trường ảo cho thành viên mới
 
-### Bước 3: Hướng dẫn mở Server và xem giao diện Web trên Localhost
-
-Chạy lệnh ở dưới và kiểm tra trong folder result có file `da14_web_data.json` chưa. Lệnh này tự động gom dữ liệu thật và bảng thực nghiệm thành tệp **`results/da14_web_data.json`**
-
-```
-Xuất 1 tệp JSON duy nhất để hiển thị lên giao diện Web:
-
-python app/export_json_web.py
-```
-
-Để xem kết quả trực quan trên giao diện web thực hiện theo 3 bước sau:
-
-1. **Mở Terminal tại thư mục chứa mã nguồn Web (`da14_dry_bean_web`):**
-
-   ```
-   cd duong/dan/toi/da14_dry_bean_web
-   ```
-
-   *(Lưu ý: Mở Terminal ngay tại thư mục chứa tệp `index.html` của web).*
-2. **Khởi chạy máy chủ cục bộ (Local Server) ở cổng `8080`:**
-
-   ```
-   python -m http.server 8080
-   ```
-
-   * Khi Terminal hiện dòng `Serving HTTP on :: port 8080 (http://[::]:8080/) ...` nghĩa là server đã bật thành công. **Giữ nguyên cửa sổ Terminal này, không tắt đi trong lúc xem web.**
-3. **Mở trình duyệt và truy cập đường dẫn Localhost:**
-
-   * Mở Chrome, Edge hoặc Brave và nhập vào thanh địa chỉ:
-
-```
-	http://localhost:8080
-```
-
-* *(Nếu bạn bật server ở thư mục cha bên ngoài, hãy bấm vào thư mục `da14_dry_bean_web/` hiển thị trên màn hình hoặc truy cập `http://localhost:8080/da14_dry_bean_web/`).*
-
-4. **Nạp dữ liệu thật của nhóm lên Web:**
-   * Trên thanh công cụ góc trên bên phải của trang web, bấm nút  **`results/ JSON`** .
-   * Chọn tệp **`da14_web_data.json`**  -> giao diện sẽ cập nhật ngay toàn bộ biểu đồ và bảng số liệu thật của nhóm.
-   * Khi xem xong, quay lại cửa sổ Terminal và nhấn **`Ctrl + C`** để tắt server.
-
-## 4. Lưu ý khi làm việc nhóm trên Git
-
-- Các tệp báo cáo tự động sinh ra trong `bao_cao/` và hình ảnh trong `results/hinh/` đã được cấu hình bỏ qua trong `.gitignore` (chỉ giữ lại thư mục thông qua `.gitkeep`).
-- Thành viên nhóm sau khi `git pull` chỉ cần chạy lại các lệnh ở **Mục 4** để tái tạo đầy đủ hình ảnh và báo cáo trên máy cá nhân mà không gây xung đột mã nguồn (merge conflict).
+1. Chạy `.\setup.bat` tại thư mục gốc để tạo `.venv` và cài toàn bộ gói trong `requirements.txt`.
+2. Trong VS Code, chọn interpreter `.\.venv\Scripts\python.exe`.
+3. Kiểm tra bằng `python -m pytest -v`.

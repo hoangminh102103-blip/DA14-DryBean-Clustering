@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DA-14 · Bảy giống đậu khô — Tâm trung bình hay Medoid?</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">DA-14</span>
+        <div>
+          <div class="brand-title">Bảy giống đậu khô nhìn từ bóng: Tâm trung bình hay Medoid?</div>
+          <div class="brand-sub">Học máy · Lớp 15DHTH07 · Nhóm 03 · Ứng dụng 6 màn hình chuẩn 07b (100% Offline)</div>
+        </div>
+      </div>
+      <div class="topbar-links">
+        <span id="serverStatusPill" class="pill">⏳ Đang kết nối máy chủ...</span>
+        <a class="pill link-btn" href="/docs" target="_blank">📘 API /docs</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="globalBanner" class="status-banner" role="status" aria-live="polite">
+    <span id="globalBannerText"></span>
+    <button id="btnRetryHealth" class="btn" type="button" style="display:none;">↻ Thử kết nối lại</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- THANH ĐIỀU HƯỚNG 6 MÀN HÌNH -->
+    <aside class="sidebar" aria-label="Điều hướng 6 màn hình">
+      <div class="sidebar-label">6 Màn hình ứng dụng (07b)</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-screen="1" type="button">
+          <span class="nav-num">1</span><span>Tổng quan &amp; Dữ liệu</span>
+        </button>
+        <button class="nav-btn" data-screen="2" type="button">
+          <span class="nav-num">2</span><span>Thử mô hình trực tiếp</span>
+        </button>
+        <button class="nav-btn" data-screen="3" type="button">
+          <span class="nav-num">3</span><span>Huấn luyện &amp; Đánh giá</span>
+        </button>
+        <button class="nav-btn" data-screen="4" type="button">
+          <span class="nav-num">4</span><span>Giảm chiều PCA (CLO1)</span>
+        </button>
+        <button class="nav-btn" data-screen="5" type="button">
+          <span class="nav-num">5</span><span>So sánh &amp; Kết quả</span>
+        </button>
+        <button class="nav-btn" data-screen="6" type="button">
+          <span class="nav-num">6</span><span>Tâm (+) hay Medoid (◉)</span>
+        </button>
+      </nav>
+      <div class="sidebar-help">
+        <strong>Mẹo hiểu nhanh:</strong><br/>
+        • <b>Gom cụm</b> = máy tự chia nhóm, <i>không biết nhãn</i>.<br/>
+        • <b>K-Means (+)</b> = tâm trung bình <i>ảo</i>, dễ bị ngoại lai kéo.<br/>
+        • <b>PAM (◉)</b> = chọn đúng 1 <i>hạt đậu thật</i>, lì trước ngoại lai!
+      </div>
+    </aside>
+
+    <main>
+      <!-- ================================================================= -->
+      <!-- MÀN 1: TỔNG QUAN BÀI TOÁN VÀ DỮ LIỆU (ĐỘNG TỪ API)                -->
+      <!-- ================================================================= -->
+      <section id="screen-1" class="screen active">
+        <div class="card">
+          <h1 class="page-title">Màn hình 1: Tổng quan bài toán &amp; Kiểm kê dữ liệu (UCI Dry Bean)</h1>
+          <p class="page-sub">
+            Từ ảnh bóng 2D của <strong>13.611 hạt đậu khô</strong> thuộc <strong>7 giống</strong> (16 số đo hình học), liệu máy có tự gom nhóm không giám sát chuẩn xác?
+            <strong>Câu hỏi nghiên cứu:</strong> Chọn <em>hạt thật làm tâm</em> (<strong>K-Medoids / PAM</strong>) có bền bỉ hơn <em>tâm trung bình ảo</em> (<strong>K-Means</strong>) trước đa cộng tuyến (21 cặp |r| &gt; 0,9) và 1% ngoại lai không — và <strong>PCA</strong> sửa được bao nhiêu phần?
+          </p>
+        </div>
+
+        <div class="grid-4" id="m1KpiStrip">
+          <div class="kpi"><div class="kpi-label">Tổng số hạt</div><div class="kpi-val tabular" id="m1Rows">…</div><div class="kpi-note">Lấy động từ /api/thong_ke</div></div>
+          <div class="kpi"><div class="kpi-label">Số đặc trưng số</div><div class="kpi-val tabular" id="m1Feats">…</div><div class="kpi-note">12 số đo + 4 ShapeFactor</div></div>
+          <div class="kpi"><div class="kpi-label">Ô khuyết / Trùng lặp</div><div class="kpi-val tabular" id="m1Missing">…</div><div class="kpi-note">Khớp 100% tập gốc UCI</div></div>
+          <div class="kpi sil"><div class="kpi-label">Cặp |r| &gt; 0,9 &amp; cond(Z)</div><div class="kpi-val tabular" id="m1Corr">…</div><div class="kpi-note">Đa cộng tuyến rất nặng</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Từ điển học không giám sát dễ hiểu trong 30 giây</h2></div>
+          <div class="grid-3">
+            <div class="glossary-box"><strong>1. Gom cụm vs Phân lớp</strong><br/>Phân lớp có sẵn đáp án để học; Gom cụm (không giám sát) tự nhìn 16 số đo để chia đống, chỉ dùng nhãn thật <i>sau cùng</i> để chấm ARI.</div>
+            <div class="glossary-box"><strong>2. Tâm ảo (+) vs Medoid thật (◉)</strong><br/>K-Means lấy trung bình cộng → 1 hạt khổng lồ sẽ kéo lệch tâm. PAM chọn 1 hạt thật nằm giữa đám đông → miễn nhiễm hạt dị dạng.</div>
+            <div class="glossary-box"><strong>3. PCA, ARI &amp; Hệ số bóng</strong><br/>PCA gộp các cột trùng lặp; ARI (0→1) đo khớp 7 giống thật; Hệ số bóng (-1→1) đo độ gọn cụm <i>không cần biết nhãn</i>.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Sơ đồ quy trình xử lý chống rò rỉ dữ liệu</h2></div>
+          <div class="pipeline">
+            <div class="pipe-step"><strong>1. Nạp &amp; Kiểm kê</strong>13.611 × 16, 0 ô khuyết (<code>data/nap.py</code>)</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step"><strong>2. Chia 80/20 TRƯỚC</strong>Phân tầng 7 giống (10.888 / 2.723)</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step"><strong>3. Chuẩn hóa + PCA</strong>Khớp CHỈ trên Train (<code>models/pca.py</code>)</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step"><strong>4. PAM vs K-Means</strong>Tự viết NumPy, 10 seeds + tiêm 1% nhiễu</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step"><strong>5. Kiểm chứng</strong>Wilcoxon p &lt; 0,05, RF mốc trên, Mahalanobis</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Biểu đồ phân bố 7 giống đậu (lệch tới 6,79×)</h2>
+            </div>
+            <div class="canvas-wrap"><canvas id="cM1ClassDist"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Bảng kiểm kê thang đo 16 đặc trưng (Min – Max)</h2></div>
+            <div class="table-wrap" style="max-height:330px; overflow-y:auto;">
+              <table>
+                <thead><tr><th>Đặc trưng</th><th>Tên tiếng Việt</th><th>Đơn vị</th><th>Min</th><th>Max</th><th>Ô khuyết</th></tr></thead>
+                <tbody id="m1FeatTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">7 mẫu dữ liệu thật từ tập huấn luyện (đủ 16 đặc trưng &amp; nhãn đúng)</h2>
+            <button id="btnReloadSamples" class="btn" type="button">↻ Tải lại từ API /api/mau</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="m1SampleHead"></thead>
+              <tbody id="m1SampleBody" class="tabular"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÀN 2: THỬ MÔ HÌNH TRỰC TIẾP (SUY LUẬN SO SÁNH CẠNH NHAU)        -->
+      <!-- ================================================================= -->
+      <section id="screen-2" class="screen">
+        <div class="card">
+          <h1 class="page-title">Màn hình 2: Thử mô hình trực tiếp (So sánh cạnh nhau)</h1>
+          <p class="page-sub">
+            Chọn một hạt đậu thật từ tập kiểm tra (2.723 hạt chưa từng tham gia huấn luyện) hoặc tự chỉnh 16 số đo bên dưới để so sánh trực tiếp:
+            <strong>Baseline chưa chuẩn hóa</strong>, <strong>PAM tự viết</strong>, <strong>K-Means tự viết</strong>, <strong>PCA d=4 + PAM</strong>, và <strong>Random Forest (scikit-learn)</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <div class="field">
+              <label for="m2SampleIdx">Chọn mẫu tập test (0 – 2.722)</label>
+              <input id="m2SampleIdx" type="number" min="0" max="2722" value="0" />
+            </div>
+            <button id="btnM2LoadTest" class="btn" type="button">📥 Nạp mẫu từ tập test</button>
+            <button id="btnM2Random" class="btn" type="button">🎲 Chọn ngẫu nhiên 1 hạt</button>
+            <button id="btnM2Predict" class="btn primary" type="button">▶ Chạy suy luận &amp; So sánh</button>
+          </div>
+
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:12px; font-size:13px;">
+            <label><input type="checkbox" class="m2-model-chk" value="pam_16d" checked /> PAM 16D (Tự viết)</label>
+            <label><input type="checkbox" class="m2-model-chk" value="kmeans_16d" checked /> K-Means 16D (Tự viết)</label>
+            <label><input type="checkbox" class="m2-model-chk" value="pam_pca7" checked /> PCA d=7 + PAM (Tối ưu 99,6%)</label>
+            <label><input type="checkbox" class="m2-model-chk" value="pam_pca4" checked /> PCA d=4 + PAM (95% — Cắt mạnh)</label>
+            <label><input type="checkbox" class="m2-model-chk" value="baseline_raw" checked /> Baseline chưa chuẩn hóa</label>
+            <label><input type="checkbox" class="m2-model-chk" value="rf_sklearn" checked /> Random Forest (Mốc trên)</label>
+          </div>
+
+          <details style="margin-top:12px;">
+            <summary style="cursor:pointer; font-weight:700; color:var(--pam);">✎ Mở / Tự sửa 16 thông số hình học của hạt đậu đầu vào</summary>
+            <div id="m2FeatInputs" class="feat-grid" style="margin-top:10px;"></div>
+          </details>
+        </div>
+
+        <div id="m2TrueBanner" class="card" style="display:none; background:var(--pam-bg); border-color:var(--pam);"></div>
+        <div id="m2WarnBanner" class="card" style="display:none; background:#FEF2F2; border-color:#B91C1C; color:#991B1B;"></div>
+        <div id="m2CardsGrid" class="grid-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÀN 3: HUẤN LUYỆN VÀ ĐÁNH GIÁ CHẠY NỀN                            -->
+      <!-- ================================================================= -->
+      <section id="screen-3" class="screen">
+        <div class="card">
+          <h1 class="page-title">Màn hình 3: Huấn luyện &amp; Đánh giá trực tiếp (Chạy nền &lt; 30 giây)</h1>
+          <p class="page-sub">
+            Chạy thử chính thuật toán <strong>PAM / K-Means tự viết bằng NumPy</strong> trong luồng nền (tối đa 5.000 mẫu con phân tầng).
+            Hệ thống hỏi trạng thái định kỳ <code>GET /api/train/status</code> mỗi 400 ms, có thanh tiến độ, nút Dừng và nhật ký thời gian thực.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <div class="field">
+              <label for="m3Algo">Thuật toán tự viết</label>
+              <select id="m3Algo">
+                <option value="pam">K-Medoids (PAM — BUILD + SWAP)</option>
+                <option value="kmeans">K-Means (Lloyd + K-Means++)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m3K">Số cụm k (2–15)</label>
+              <input id="m3K" type="number" min="2" max="15" value="7" />
+            </div>
+            <div class="field">
+              <label for="m3D">Số chiều PCA d (2–16)</label>
+              <input id="m3D" type="number" min="2" max="16" value="7" />
+            </div>
+            <div class="field">
+              <label for="m3N">Mẫu con phân tầng (≤ 3.000)</label>
+              <input id="m3N" type="number" min="200" max="3000" step="100" value="800" />
+            </div>
+            <div class="field">
+              <label><input id="m3Std" type="checkbox" checked /> Chuẩn hóa Z-score</label>
+              <label><input id="m3Out" type="checkbox" /> Tiêm 1% ngoại lai (×8–12)</label>
+            </div>
+            <button id="btnM3Start" class="btn primary" type="button">▶ Bắt đầu huấn luyện</button>
+            <button id="btnM3Stop" class="btn danger" type="button" disabled>⏹ Dừng</button>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+              <span id="m3StatusMsg">Sẵn sàng huấn luyện.</span>
+              <span id="m3ProgressPct" class="tabular">0%</span>
+            </div>
+            <div class="progress-track"><div id="m3ProgressFill" class="progress-fill"></div></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:4px;">Nhật ký chạy nền:</div>
+            <div id="m3LogBox" class="log-box">Chưa có phiên chạy nào. Bấm "Bắt đầu huấn luyện" để thử trực tiếp.</div>
+          </div>
+        </div>
+
+        <div id="m3ResultWrap" style="display:none; flex-direction:column; gap:14px;">
+          <div class="grid-3">
+            <div class="kpi pam"><div class="kpi-label">Độ khớp ARI (Độ đo chính)</div><div class="kpi-val tabular" id="m3Ari">—</div></div>
+            <div class="kpi kmeans"><div class="kpi-label">NMI (Thông tin tương hỗ)</div><div class="kpi-val tabular" id="m3Nmi">—</div></div>
+            <div class="kpi sil"><div class="kpi-label">Hệ số bóng (Silhouette)</div><div class="kpi-val tabular" id="m3Sil">—</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2 class="card-title">Bảng chéo Cụm × Giống (tương tác)</h2></div>
+              <div class="table-wrap"><table id="m3CrossTab" class="tabular"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2 class="card-title">Precision / Recall / F1 theo từng giống (sau gán cụm đa số)</h2></div>
+              <div class="table-wrap">
+                <table class="tabular">
+                  <thead><tr><th>Giống đậu</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Số hạt</th></tr></thead>
+                  <tbody id="m3PrfBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÀN 4: PHÂN TÍCH GIẢM CHIỀU PCA (TRỌNG TÂM CLO1)                  -->
+      <!-- ================================================================= -->
+      <section id="screen-4" class="screen">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1 class="page-title">Màn hình 4: Phân tích giảm chiều PCA qua SVD (Trọng tâm CLO1)</h1>
+              <p class="page-sub">Kéo thanh trượt số thành phần chính <strong>d (2 → 16)</strong> (để không nhầm với số cụm k) nhằm xem phương sai tích lũy, lỗi dựng ngược, đường hiệu năng ARI/Silhouette và bảng trọng số 16 đặc trưng gốc đổi theo thời gian thực.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" style="flex:1 1 320px;">
+              <label for="m4SliderK">Số thành phần chính PCA giữ lại: <strong id="m4KBadge" class="tabular">d = 7</strong></label>
+              <input id="m4SliderK" type="range" min="2" max="16" step="1" value="7" />
+            </div>
+            <div class="kpi pam" style="min-width:175px;"><div class="kpi-label">Phương sai giữ lại</div><div class="kpi-val tabular" id="m4VarPct">—</div></div>
+            <div class="kpi kmeans" style="min-width:175px;"><div class="kpi-label">Lỗi dựng ngược MSE (Test)</div><div class="kpi-val tabular" id="m4Mse">—</div></div>
+            <div class="kpi sil" style="min-width:215px;"><div class="kpi-label">Mốc 80 / 90 / 95 / 99%</div><div class="kpi-val tabular" style="font-size:18px;" id="m4Thresholds">2 / 4 / 4 / 7</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Phổ phương sai tích lũy PCA (vạch đỏ đánh dấu k hiện tại)</h2></div>
+            <div class="canvas-wrap"><canvas id="cM4Variance"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Đường hiệu năng ARI (Sạch vs 1% Ngoại lai) theo k</h2></div>
+            <div class="canvas-wrap"><canvas id="cM4Perf"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Biểu đồ phân tán 2D (PC1 – PC2) tô màu theo 7 giống thật</h2></div>
+            <div class="canvas-wrap"><canvas id="cM4Scatter"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Bảng trọng số (Loadings) của 16 đặc trưng gốc trong các PC</h2></div>
+            <div class="table-wrap" style="max-height:330px; overflow-y:auto;">
+              <table class="tabular">
+                <thead id="m4LoadHead"></thead>
+                <tbody id="m4LoadBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÀN 5: SO SÁNH VÀ KẾT QUẢ (ĐỌC TỪ results/, KHÔNG TÍNH LẠI)       -->
+      <!-- ================================================================= -->
+      <section id="screen-5" class="screen">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1 class="page-title">Màn hình 5: So sánh &amp; Kết quả thực nghiệm (10 seeds, Mean ± SD)</h1>
+              <p class="page-sub">Toàn bộ số liệu đọc trực tiếp từ <code>results/bang/*.csv</code> (không tính lại). Bấm tiêu đề cột để sắp xếp hoặc tải về file CSV gốc.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn" href="/api/results/csv?table=bang_truoc_sau" download>⬇ Tải CSV Trước–Sau</a>
+              <a class="btn" href="/api/results/csv?table=kiem_dinh_wilcoxon" download>⬇ Tải CSV Wilcoxon</a>
+              <a class="btn" href="/api/results/csv?table=mo_rong_mahalanobis_bang3loi" download>⬇ Tải CSV Mahalanobis</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Biểu đồ cột có thanh sai số (± SD): Baseline → PAM/K-Means → RF</h2></div>
+            <div class="canvas-wrap"><canvas id="cM5BarErr"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Đường cong ARI &amp; Silhouette có dải sai số (± SD) theo k = 2..16</h2>
+              <div style="display:flex; gap:6px;">
+                <button class="btn m5-dim-btn active-tab" data-dim="16" type="button">Gốc d=16</button>
+                <button class="btn m5-dim-btn" data-dim="4" type="button">PCA d=4</button>
+                <button class="btn m5-dim-btn" data-dim="2" type="button">PCA d=2</button>
+              </div>
+            </div>
+            <div class="canvas-wrap"><canvas id="cM5CurveBand"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Bảng kết quả chi tiết (bấm tiêu đề cột để sắp xếp) — <span id="m5DimLabel">Không gian d = 16</span></h2>
+          </div>
+          <div class="table-wrap">
+            <table class="tabular">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="kc">Số cụm k ⇅</th>
+                  <th class="sortable" data-sort="pam_s">ARI PAM Sạch ⇅</th>
+                  <th class="sortable" data-sort="km_s">ARI K-Means Sạch ⇅</th>
+                  <th class="sortable" data-sort="sil_s">Silhouette Sạch ⇅</th>
+                  <th class="sortable" data-sort="pam_o">ARI PAM (1% Nhiễu) ⇅</th>
+                  <th class="sortable" data-sort="km_o">ARI K-Means (1% Nhiễu) ⇅</th>
+                  <th class="sortable" data-sort="dp">ΔARI PAM ⇅</th>
+                  <th class="sortable" data-sort="dk">ΔARI K-Means ⇅</th>
+                </tr>
+              </thead>
+              <tbody id="m5TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Kiểm định Wilcoxon ghép cặp (10 seeds, k = 7, α = 0,05)</h2></div>
+            <div class="table-wrap">
+              <table class="tabular">
+                <thead><tr><th>Phép so</th><th>Chiều d</th><th>PAM TB</th><th>K-Means TB</th><th>p-value</th><th>Kết luận</th></tr></thead>
+                <tbody id="m5WilcoxonBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Hướng mở rộng A: So sánh Euclid vs Mahalanobis (PAM, k = 7)</h2></div>
+            <div class="table-wrap">
+              <table class="tabular">
+                <thead><tr><th>Phương pháp đo khoảng cách</th><th>ARI (Mean ± SD)</th><th>NMI (Mean ± SD)</th><th>Silhouette</th></tr></thead>
+                <tbody id="m5MahalBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÀN 6: ĐẶC THÙ DA-14 — TÂM (+) HAY MEDOID (◉)                    -->
+      <!-- ================================================================= -->
+      <section id="screen-6" class="screen">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1 class="page-title">Màn hình 6 (Đặc thù DA-14): Tâm trung bình (+) hay Medoid hạt thật (◉)?</h1>
+              <p class="page-sub">Hai bản đồ cùng dữ liệu thật đặt cạnh nhau (đồng bộ cuộn chuột phóng to / kéo di chuyển). Bấm <strong>Tiêm ngoại lai 1%</strong> để thấy dấu <strong>+</strong> (K-Means) bị kéo lệch trong khi hạt sáng <strong>◉</strong> (PAM) đứng yên!</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnM6Outlier" class="btn danger" type="button">⚡ Tiêm ngoại lai 1%</button>
+              <button id="btnM6Std" class="btn primary" type="button">Chuẩn hóa Z-score: ĐANG BẬT</button>
+              <button id="btnM6Reset" class="btn" type="button">↻ Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" style="flex:1 1 200px;">
+              <label for="m6SliderK">Số cụm k: <strong id="m6KLabel" class="tabular">k = 7</strong></label>
+              <input id="m6SliderK" type="range" min="2" max="12" step="1" value="7" />
+            </div>
+            <div class="field" style="flex:1 1 220px;">
+              <label for="m6SliderD">Số chiều PCA d: <strong id="m6DLabel" class="tabular">d = 16</strong></label>
+              <input id="m6SliderD" type="range" min="2" max="16" step="1" value="16" />
+            </div>
+            <div class="kpi kmeans"><div class="kpi-label">ARI K-Means (+)</div><div class="kpi-val tabular" id="m6AriKm">—</div></div>
+            <div class="kpi pam"><div class="kpi-label">ARI K-Medoids (◉)</div><div class="kpi-val tabular" id="m6AriMed">—</div></div>
+            <div class="kpi sil"><div class="kpi-label">Độ lệch tâm (+)</div><div class="kpi-val tabular" id="m6Shift">0.00 σ</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" style="color:var(--kmeans);">Trái: K-Means — Tâm trung bình ảo (+)</h2>
+              <span id="m6FootKm" class="tag km tabular">ARI = —</span>
+            </div>
+            <div class="canvas-wrap tall"><canvas id="cM6KMeans"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" style="color:var(--pam);">Phải: K-Medoids (PAM) — Hạt mẫu thật (◉)</h2>
+              <span id="m6FootMed" class="tag pam tabular">Bấm vào điểm ◉ để soi 16 số đo</span>
+            </div>
+            <div class="canvas-wrap tall"><canvas id="cM6KMedoids"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong style="font-size:13.5px;">Lọc làm sáng 1 giống đậu trên cả hai bản đồ:</strong>
+            <span id="m6ZoomInfo" class="mono" style="font-size:12px;">Zoom: 1.0×</span>
+          </div>
+          <div id="m6VarietyPills" class="variety-pills"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Hồ sơ 16 số đo thật của Medoid đang chọn</h2>
+              <div id="m6MedoidPills" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+            </div>
+            <div id="m6MedoidBanner" class="glossary-box" style="margin-bottom:10px;">Bấm một hạt ◉ trên bản đồ bên phải để xem chi tiết.</div>
+            <div id="m6MedoidGrid" class="feat-grid tabular"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Đồ thị 3 đường theo k (ARI PAM, ARI K-Means, Hệ số bóng)</h2></div>
+            <div class="canvas-wrap"><canvas id="cM6ThreeLines"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

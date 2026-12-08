@@ -11,10 +11,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from data.nap import doc_va_kiem_ke
+from models.pca import khop_pca
 
 plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -137,10 +137,9 @@ def ve_phuong_sai_tich_luy_pca(X: pd.DataFrame) -> tuple[np.ndarray, pd.DataFram
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X)
 
-    pca = PCA()
-    pca.fit(X_scaled)
+    pca_mh = khop_pca(X_scaled)
 
-    ty_le_rieng = pca.explained_variance_ratio_ * 100
+    ty_le_rieng = pca_mh["ty_le"] * 100
     ty_le_tich_luy = np.cumsum(ty_le_rieng)
     so_pc = np.arange(1, len(ty_le_tich_luy) + 1)
 
@@ -283,7 +282,7 @@ def ghi_bao_cao_buoc_2(
         "",
         "## 1. Phân tích tương quan và đa cộng tuyến (`hinh_01_heatmap_tuong_quan.png`)",
         "- **Tệp hình:** `results/hinh/hinh_01_heatmap_tuong_quan.png` (Loại: Bản đồ nhiệt - Heatmap 16 × 16).",
-        f"- **Nhận xét:** Đa cộng tuyến tập trung mạnh ở nhóm 6 biến kích thước ($r \ge {r_kt_min:.4f}$), nhóm biến hình dạng (`AspectRation`–`Compactness` đạt $r = {r_aspect_comp:.4f}$) và `ShapeFactor1` tương quan nghịch với nhóm kích thước ($r = {r_sf1_minor:.4f}$ với `MinorAxisLength`, trong khi gần độc lập với `AspectRation` ở $r = {r_sf1_aspect:.4f}$), tạo thành đúng {len(bang_21_cap)} cặp có $\vert r\vert \in [{r_cap_min:.4f}, {r_cap_max:.4f}]$.",
+        f"- **Nhận xét:** Đa cộng tuyến tập trung mạnh ở nhóm 6 biến kích thước ($r \\ge {r_kt_min:.4f}$), nhóm biến hình dạng (`AspectRation`–`Compactness` đạt $r = {r_aspect_comp:.4f}$) và `ShapeFactor1` tương quan nghịch với nhóm kích thước ($r = {r_sf1_minor:.4f}$ với `MinorAxisLength`, trong khi gần độc lập với `AspectRation` ở $r = {r_sf1_aspect:.4f}$), tạo thành đúng {len(bang_21_cap)} cặp có $|r| \\in [{r_cap_min:.4f}, {r_cap_max:.4f}]$.",
         "",
         f"### Bảng liệt kê đầy đủ {len(bang_21_cap)} cặp đặc trưng có tương quan tuyệt đối |r| > 0.9",
         "",

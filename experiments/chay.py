@@ -75,7 +75,8 @@ from models.pam import gan_medoid, pam
 from models.pca import chieu, khop_pca
 
 THU_MUC_BANG = ROOT_DIR / "results" / "bang"
-THU_MUC_MO_HINH = ROOT_DIR / "results" / "mo_hinh"
+# Quy ước Phần III.3 tài liệu 07b: lưu mô hình đã huấn luyện ngoại tuyến tại app/models/
+THU_MUC_MO_HINH = ROOT_DIR / "app" / "models"
 THU_MUC_CHECKPOINT = THU_MUC_BANG / "checkpoints"
 
 
@@ -951,56 +952,102 @@ def chay_mo_rong_mahalanobis(
     }
 
 
+def _tinh_nguong_p99_theo_cum(X_tr_space: np.ndarray, tam: np.ndarray) -> np.ndarray:
+    """Tính phân vị thứ 99 khoảng cách nội cụm của từng cụm (phục vụ cảnh báo ngoại lai OOD)."""
+    nhan, d_min = gan_gan_nhat(X_tr_space, tam)
+    k = len(tam)
+    p99 = np.zeros(k, dtype=np.float64)
+    for c in range(k):
+        mask = nhan == c
+        p99[c] = float(np.percentile(d_min[mask], 99)) if np.any(mask) else float(np.max(d_min))
+    return p99
+
+
 def luu_mo_hinh(
     X_tr: np.ndarray,
     y_tr: np.ndarray,
     rf_model: Pipeline,
     thu_muc: Path = THU_MUC_MO_HINH,
 ) -> None:
-    """Huấn luyện và lưu bộ chuẩn hóa, PCA, medoid PAM, tâm k-means và RandomForest."""
+    """Huấn luyện ngoại tuyến và lưu gọn toàn bộ mô hình vào app/models/ (đúng chuẩn 07b)."""
     thu_muc.mkdir(parents=True, exist_ok=True)
 
     scaler = khop_chuan_hoa(X_tr)
     Z_tr = ap_chuan_hoa(scaler, X_tr)
     pca_mh = khop_pca(Z_tr)
     P_4 = chieu(pca_mh, Z_tr, 4)
+    P_7 = chieu(pca_mh, Z_tr, 7)
 
+    # Cùng một mẫu con phân tầng n=3.000 cho mọi mô hình gom cụm để so sánh công bằng
     idx_mau = lay_mau_con(y_tr, n_mau=min(N_MAU_DAY_DU, len(y_tr)), seed=SEED_MAC_DINH)
+
     D_4 = ma_tran_khoang_cach(P_4[idx_mau], co_khoi=1024)
     res_pam_4 = pam(D_4, k=7)
     res_km_4 = kmeans(P_4[idx_mau], k=7, n_init=N_INIT_KMEANS, seed=SEED_MAC_DINH)
+
+    D_7 = ma_tran_khoang_cach(P_7[idx_mau], co_khoi=1024)
+    res_pam_7 = pam(D_7, k=7)
+    res_km_7 = kmeans(P_7[idx_mau], k=7, n_init=N_INIT_KMEANS, seed=SEED_MAC_DINH)
 
     D_16 = ma_tran_khoang_cach(Z_tr[idx_mau], co_khoi=1024)
     res_pam_16 = pam(D_16, k=7)
     res_km_16 = kmeans(Z_tr[idx_mau], k=7, n_init=N_INIT_KMEANS, seed=SEED_MAC_DINH)
 
-    joblib.dump(scaler, thu_muc / "scaler.joblib")
-    joblib.dump(pca_mh, thu_muc / "pca_svd.joblib")
+    # Baseline K-Means trên dữ liệu THÔ (chưa chuẩn hóa) huấn luyện ngoại tuyến để app chỉ nạp lên
+    res_km_raw = kmeans(X_tr[idx_mau], k=7, n_init=N_INIT_KMEANS, seed=SEED_MAC_DINH)
+
+    med_d4 = P_4[idx_mau[res_pam_4["medoid"]]]
+    med_d7 = P_7[idx_mau[res_pam_7["medoid"]]]
+    med_d16 = Z_tr[idx_mau[res_pam_16["medoid"]]]
+
+    joblib.dump(scaler, thu_muc / "scaler.joblib", compress=3)
+    joblib.dump(pca_mh, thu_muc / "pca_svd.joblib", compress=3)
     joblib.dump(
         {
             "d4": {
                 "medoid_idx_train": idx_mau[res_pam_4["medoid"]],
-                "medoid_toa_do": P_4[idx_mau[res_pam_4["medoid"]]],
+                "medoid_toa_do": med_d4,
                 "chi_phi": res_pam_4["chi_phi"],
                 "lich_su_chi_phi": res_pam_4["lich_su_chi_phi"],
+                "p99_dist": _tinh_nguong_p99_theo_cum(P_4, med_d4),
+            },
+            "d7": {
+                "medoid_idx_train": idx_mau[res_pam_7["medoid"]],
+                "medoid_toa_do": med_d7,
+                "chi_phi": res_pam_7["chi_phi"],
+                "lich_su_chi_phi": res_pam_7["lich_su_chi_phi"],
+                "p99_dist": _tinh_nguong_p99_theo_cum(P_7, med_d7),
             },
             "d16": {
                 "medoid_idx_train": idx_mau[res_pam_16["medoid"]],
-                "medoid_toa_do": Z_tr[idx_mau[res_pam_16["medoid"]]],
+                "medoid_toa_do": med_d16,
                 "chi_phi": res_pam_16["chi_phi"],
                 "lich_su_chi_phi": res_pam_16["lich_su_chi_phi"],
+                "p99_dist": _tinh_nguong_p99_theo_cum(Z_tr, med_d16),
             },
         },
         thu_muc / "pam_k7.joblib",
+        compress=3,
     )
     joblib.dump(
         {
-            "d4": {"tam": res_km_4["tam"], "sse": res_km_4["sse"]},
-            "d16": {"tam": res_km_16["tam"], "sse": res_km_16["sse"]},
+            "d4": {"tam": res_km_4["tam"], "sse": res_km_4["sse"], "p99_dist": _tinh_nguong_p99_theo_cum(P_4, res_km_4["tam"])},
+            "d7": {"tam": res_km_7["tam"], "sse": res_km_7["sse"], "p99_dist": _tinh_nguong_p99_theo_cum(P_7, res_km_7["tam"])},
+            "d16": {"tam": res_km_16["tam"], "sse": res_km_16["sse"], "p99_dist": _tinh_nguong_p99_theo_cum(Z_tr, res_km_16["tam"])},
         },
         thu_muc / "kmeans_k7.joblib",
+        compress=3,
     )
-    joblib.dump(rf_model, thu_muc / "rf_moc_tren.joblib")
+    joblib.dump(
+        {
+            "tam": res_km_raw["tam"],
+            "sse": res_km_raw["sse"],
+            "p99_dist": _tinh_nguong_p99_theo_cum(X_tr, res_km_raw["tam"]),
+        },
+        thu_muc / "kmeans_raw_k7.joblib",
+        compress=3,
+    )
+    joblib.dump(rf_model, thu_muc / "rf_moc_tren.joblib", compress=3)
 
 
 def main(nhanh: bool = False, workers: int = 1) -> dict[str, Any]:
@@ -1108,7 +1155,7 @@ def main(nhanh: bool = False, workers: int = 1) -> dict[str, Any]:
 
     luu_mo_hinh(X_tr, y_tr, rf_model, thu_muc=THU_MUC_MO_HINH)
 
-    print("\n[HOÀN TẤT BƯỚC 4–7] Đã lưu toàn bộ bảng tại results/bang/ và mô hình tại results/mo_hinh/.")
+    print("\n[HOÀN TẤT BƯỚC 4–7] Đã lưu toàn bộ bảng tại results/bang/ và mô hình nén tại app/models/.")
     return {
         "df_tho": df_tho,
         "bang_sach": bang_sach,

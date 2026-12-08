@@ -1,3 +1,29 @@
+"""Tiền xử lý dữ liệu chống rò rỉ (Bước B3): Chia phân tầng, Chuẩn hóa Z-score & Tiêm ngoại lai công bằng.
+
+=============================================================================
+3 QUY TẮC VÀNG TRONG FILE NÀY (QUY ƯỚC BẮT BUỘC PHẦN II.2 TÀI LIỆU 07b)
+=============================================================================
+1. CHIA DỮ LIỆU TRƯỚC, CHUẨN HÓA SAU (Chống rò rỉ dữ liệu — Data Leakage):
+   - ĐÚNG: Chia 80% Train / 20% Test TRƯỚC -> chỉ học trung bình (`mean`) và độ lệch chuẩn
+     (`std`) trên tập Train (`StandardScaler().fit(X_tr)`) -> rồi dùng ĐÚNG hai con số đó
+     để biến đổi tập Test (`scaler.transform(X_te)`).
+   - SAI: Chuẩn hóa cả 13.611 dòng rồi mới chia -> thông tin của tập Test đã bị lọt vào
+     bước tính `mean/std`! (Có bài test chứng minh chống rò rỉ trong `tests/test_tien_xu_ly.py`).
+
+2. TẠI SAO BẮT BUỘC PHẢI CHUẨN HÓA Z-SCORE `z = (x - mean) / std`?
+   - Cột `Area` (diện tích) chạy từ 20.420 tới 254.616, trong khi cột `Solidity` chỉ quanh 0,99
+     và `ShapeFactor2` chỉ quanh 0,001!
+   - Nếu không chuẩn hóa, riêng cột `Area` lớn gấp ~250.000 lần `Solidity`, nên công thức
+     khoảng cách Euclid chỉ còn nhìn thấy mỗi `Area` (ARI sụp xuống 0,379!).
+   - Sau chuẩn hóa Z-score, mọi cột đều có trung bình = 0 và độ lệch chuẩn = 1 -> đóng góp công bằng.
+
+3. TIÊM NGOẠI LAI CÔNG BẰNG (`tiem_ngoai_lai`):
+   - Cố định hạt giống `seed` để chọn ĐÚNG cùng 1% hạt đậu (109 hạt trên tập Train) và ĐÚNG
+     cùng hệ số nhân (×8 đến ×12 trên cột `Area`) cho CẢ PAM lẫn K-Means!
+   - Luôn tạo bản sao `.copy()` trước khi tiêm để không làm hỏng dữ liệu sạch ban đầu.
+=============================================================================
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -35,7 +61,11 @@ def chia_phan_tang(
     ty_le_test: float = 0.2,
     seed: int = SEED_MAC_DINH,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Chia phân tầng tập dữ liệu trước khi khớp bất kỳ phép biến đổi nào."""
+    """Chia dữ liệu 80% Train / 20% Test PHÂN TẦNG theo 7 giống đậu TRƯỚC mọi phép biến đổi.
+
+    `stratify=y_arr` đảm bảo tỷ lệ từng giống (đặc biệt giống hiếm `BOMBAY` chỉ chiếm 3,84%)
+    được giữ y hệt nhau ở cả tập Train (`10.888` hạt) lẫn tập Test (`2.723` hạt).
+    """
     X_arr = np.asarray(X, dtype=np.float64)
     y_arr = np.asarray(y)
     n = len(y_arr)
@@ -60,13 +90,13 @@ def chia_phan_tang(
 
 
 def khop_chuan_hoa(X_tr: pd.DataFrame | np.ndarray) -> StandardScaler:
-    """Khớp StandardScaler chỉ trên tập huấn luyện để chống rò rỉ dữ liệu."""
+    """Học trung bình (`mean_`) và độ lệch chuẩn (`scale_`) CHỈ trên tập huấn luyện `X_tr`."""
     X_arr = np.asarray(X_tr, dtype=np.float64)
     return StandardScaler().fit(X_arr)
 
 
 def ap_chuan_hoa(scaler: StandardScaler, X: pd.DataFrame | np.ndarray) -> np.ndarray:
-    """Áp dụng StandardScaler đã khớp cho tập dữ liệu đầu vào."""
+    """Áp dụng bộ chuẩn hóa Z-score đã học từ Train lên tập `X` bất kỳ (Train hoặc Test)."""
     X_arr = np.asarray(X, dtype=np.float64)
     return scaler.transform(X_arr)
 
@@ -78,12 +108,12 @@ def chuan_bi(
     chuan_hoa: bool = True,
     ty_le_test: float = 0.2,
 ) -> dict[str, Any]:
-    """Chia phân tầng 80/20 trước, sau đó mới chuẩn hóa (hoặc giữ thô cho baseline)."""
+    """Hàm gộp chuẩn Bước B3: Chia phân tầng 80/20 TRƯỚC, sau đó mới chuẩn hóa Z-score (nếu bật)."""
     X_tr, X_te, y_tr, y_te, idx_tr, idx_te = chia_phan_tang(
         X, y, ty_le_test=ty_le_test, seed=seed
     )
     if chuan_hoa:
-        scaler = khop_chuan_hoa(X_tr)
+        scaler = khop_chuan_hoa(X_tr)  # CHỈ nhìn X_tr!
         Z_tr = ap_chuan_hoa(scaler, X_tr)
         Z_te = ap_chuan_hoa(scaler, X_te)
     else:
@@ -109,7 +139,10 @@ def lay_mau_con(
     n_mau: int = 3000,
     seed: int = SEED_MAC_DINH,
 ) -> np.ndarray:
-    """Lấy mẫu con phân tầng từ tập huấn luyện, trả về mảng chỉ số."""
+    """Lấy mẫu con phân tầng `n_mau` hạt (mặc định 3.000) từ tập Train cho PAM (theo yêu cầu đề DA-14).
+
+    Lý do: PAM cần ma trận khoảng cách n×n; với 13.611 hạt tốn 1,48 GB RAM, còn với n=3.000 chỉ tốn ~69 MB.
+    """
     y_arr = np.asarray(y_tr)
     n = len(y_arr)
     if n_mau <= 0:
@@ -127,6 +160,7 @@ def lay_mau_con(
 
 
 def _giai_ma_chi_so_cot(X_tr: pd.DataFrame | np.ndarray, cot: str | int) -> int:
+    """Chuyển tên cột (ví dụ `'Area'`) hoặc chỉ số nguyên sang vị trí cột trong mảng NumPy."""
     if isinstance(cot, (int, np.integer)):
         col_idx = int(cot)
         n_cols = X_tr.shape[1]
@@ -149,7 +183,14 @@ def tiem_ngoai_lai(
     cot: str | int = "Area",
     seed: int = SEED_MAC_DINH,
 ) -> tuple[pd.DataFrame | np.ndarray, dict[str, Any]]:
-    """Tiêm ngoại lai nhân tạo trên bản sao dữ liệu thô, không sửa tại chỗ."""
+    """Tiêm ngoại lai nhân tạo công bằng trên BẢN SAO dữ liệu thô (KHÔNG sửa đè `X_tr`).
+
+    Mặc định theo đề DA-14 bước B7:
+    - Chọn ngẫu nhiên cố định theo `seed` đúng `1%` số hạt đậu.
+    - Nhân cột kích thước `Area` lên hệ số ngẫu nhiên đều trong `[8.0, 12.0]`.
+    - Trả về `(X_moi, info)` ghi rõ danh sách chỉ số `idx`, `he_so` và `seed` để chứng minh
+      PAM và K-Means cùng chịu ĐÚNG một đợt tiêm ngoại lai.
+    """
     n = len(X_tr)
     so_luong = int(round(ty_le * n))
     if so_luong < 0 or so_luong > n:
@@ -187,7 +228,7 @@ def tiem_ngoai_lai(
 
 
 def ma_hoa_nhan(y: pd.Series | np.ndarray) -> tuple[np.ndarray, list[str]]:
-    """Mã hóa nhãn chuỗi sang số nguyên 0..C-1 theo thứ tự chữ cái."""
+    """Mã hóa nhãn chuỗi (7 tên giống đậu) sang số nguyên `0..6` theo thứ tự chữ cái."""
     y_arr = np.asarray(y).astype(str)
     ten_lop, y_int = np.unique(y_arr, return_inverse=True)
     return y_int.astype(np.int64), ten_lop.tolist()
