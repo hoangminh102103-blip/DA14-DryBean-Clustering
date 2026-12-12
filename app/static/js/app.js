@@ -470,12 +470,12 @@ function renderScreen5TablesAndCharts() {
   const b16 = getM5Rows(16).find((r) => r.kc === 7);
   const rawKm = APP.results.bang_truoc_sau.find((r) => r.thuat_toan === 'kmeans_chua_chuan_hoa');
   const rf16 = APP.results.phan_lop_moc_tren.find((r) => r.cau_hinh === 'RF_16D_StandardScaler');
-  const mahalSvd = APP.results.mahalanobis_3loi.find((r) => r.phuong_phap === 'Mahalanobis_SVD_pinv');
+  const ward7 = (APP.results.ward_quet_k || []).find((r) => Number(r.k) === 7);
   if (b16 && rawKm && rf16) {
     drawErrorBarChart(document.getElementById('cM5BarErr'), [
       { label: '1 cụm\n(Sàn)', mean: 0.0, sd: 0, color: '#94A3B8' },
       { label: 'KMeans\nTHÔ', mean: rawKm.ari_sach_mean, sd: rawKm.ari_sach_std, color: '#F97316' },
-      { label: 'Mahal.\nSVD', mean: mahalSvd ? mahalSvd.ari_mean : 0.489, sd: mahalSvd ? mahalSvd.ari_std : 0.047, color: '#64748B' },
+      { label: 'Ward\n(k=7)', mean: ward7 ? Number(ward7.ari) : 0.65, sd: 0, color: '#0E7490' },
       { label: 'KMeans\n1% Nhiễu', mean: b16.km_o, sd: b16.km_o_sd, color: '#DC2626' },
       { label: 'KMeans\nSạch', mean: b16.km_s, sd: b16.km_s_sd, color: '#1D4ED8' },
       { label: 'PAM\n1% Nhiễu', mean: b16.pam_o, sd: b16.pam_o_sd, color: '#059669' },
@@ -502,12 +502,12 @@ async function loadScreen5() {
       </tr>
     `).join('');
 
-    document.getElementById('m5MahalBody').innerHTML = APP.results.mahalanobis_3loi.map((m) => `
+    document.getElementById('m5WardBody').innerHTML = (APP.results.ward_quet_k || []).map((m) => `
       <tr>
-        <td><strong>${m.phuong_phap}</strong></td>
-        <td>${m.ari_mean.toFixed(3)} ± ${m.ari_std.toFixed(3)}</td>
-        <td>${m.nmi_mean.toFixed(3)} ± ${m.nmi_std.toFixed(3)}</td>
-        <td>${m.sil_mean.toFixed(3)} ± ${m.sil_std.toFixed(3)}</td>
+        <td><strong>k = ${m.k}${Number(m.k) === 7 ? ' (7 giống)' : ''}</strong></td>
+        <td>${Number(m.ari).toFixed(4)}</td>
+        <td>${Number(m.silhouette).toFixed(4)}</td>
+        <td>${Number(m.chieu_cao_cat).toFixed(2)}</td>
       </tr>
     `).join('');
     setBanner('success', '✓ Đã nạp đầy đủ kết quả thực nghiệm từ results/bang/.');
@@ -742,10 +742,10 @@ function bindM6CanvasEvents(canvas, clickableMedoid) {
 
 async function loadScreen6() {
   if (!APP.m6.loaded) {
-    setBanner('loading', '⏳ Đang nạp 2.400 hạt đậu mẫu phân tầng (từ tập Train) cho Màn hình 6...');
+    setBanner('loading', '⏳ Đang nạp 3.000 hạt đậu mẫu phân tầng (từ tập Train) cho Màn hình 6...');
     try {
       const [d6, res] = await Promise.all([
-        apiFetch('/api/screen6_data?n_sample=2400'),
+        apiFetch('/api/screen6_data?n_sample=3000'),
         APP.results ? Promise.resolve(APP.results) : apiFetch('/api/results'),
       ]);
       APP.results = res;

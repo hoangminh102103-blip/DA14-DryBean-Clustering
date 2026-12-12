@@ -7,9 +7,15 @@ Tuân thủ 2 nguyên tắc kiến trúc bắt buộc của tài liệu 07b:
 
 from __future__ import annotations
 
+import sys
 import threading
 from pathlib import Path
 from typing import Any
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 import joblib
 import numpy as np
@@ -25,7 +31,7 @@ from data.tien_xu_ly import (
 from experiments.cau_hinh import HAT_GIONG, TY_LE_KIEM_TRA
 from experiments.chay import ari
 from models.khoang_cach import gan_gan_nhat
-from models.pca import chieu, khop_pca
+from models.giam_chieu import chieu, khop_pca
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 THU_MUC_BANG = ROOT_DIR / "results" / "bang"
@@ -253,3 +259,9 @@ class AppContext:
 
 
 ctx = AppContext()
+
+
+if __name__ == "__main__":
+    ctx.nap_neu_can()
+    print(f"[OK] app/state.py: đã nạp {len(ctx.X_all)} mẫu, Train={len(ctx.X_tr)}, Test={len(ctx.X_te)}, 6/6 mô hình ngoại tuyến.")
+

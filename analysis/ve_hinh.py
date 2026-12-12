@@ -3,13 +3,14 @@
 Quy ước 07b:
 - Tách riêng bước chạy thí nghiệm (`experiments/chay.py`) và bước vẽ hình (`analysis/ve_hinh.py`).
 - Script này KHÔNG huấn luyện lại mô hình; mọi con số được đọc trực tiếp từ
-  `results/bang/*.csv` và các mô hình đã lưu trong `results/mo_hinh/*.joblib`.
+  `results/bang/*.csv` và các mô hình đã lưu trong `app/models/*.joblib`.
 - Nếu 6 hình EDA (`hinh_01..hinh_06`) chưa tồn tại trên máy sạch, script tự động gọi
   `analysis/kham_pha.py` để bảo đảm đúng 3 lệnh trong README sinh trọn bộ 14 hình.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -31,7 +32,8 @@ from data.nap import doc_va_kiem_ke
 from data.tien_xu_ly import ap_chuan_hoa, chia_phan_tang
 from experiments.cau_hinh import HAT_GIONG, TY_LE_KIEM_TRA
 from models.khoang_cach import gan_gan_nhat
-from models.pca import chieu
+from models.giam_chieu import chieu
+from models.phan_cap import ve_cay_ward
 
 plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -184,19 +186,24 @@ def ve_hinh_09_quet_pca_va_ngoai_lai(bang_ts: pd.DataFrame) -> Path:
     ax1.plot(ds, sub_k["ari_ngoai_lai_mean"], "--s", color=MAU_OUTLIER, lw=2.3, label="K-Means — Tiêm 1% ngoại lai")
     ax1.fill_between(ds, sub_k["ari_ngoai_lai_mean"] - sub_k["ari_ngoai_lai_std"], sub_k["ari_ngoai_lai_mean"] + sub_k["ari_ngoai_lai_std"], color=MAU_OUTLIER, alpha=0.12)
 
-    ax1.axvline(4, color="#64748B", linestyle=":", lw=1.4)
-    ax1.axvline(7, color="#0F766E", linestyle=":", lw=1.4)
-    ax1.text(4.15, 0.515, "d=4 (95% PS)\nPAM tụt xuống 0.626", fontsize=8.5, color="#334155")
-    ax1.text(7.15, 0.708, "d=7 (99,6% PS)\nĐỉnh PAM = 0.695", fontsize=8.5, color=MAU_PAM, fontweight="bold")
-    ax1.annotate(
-        "Từ d ≥ 5, K-Means sụp\nmạnh khi có 1% ngoại lai!",
-        xy=(5, float(sub_k.loc[sub_k["d"] == 5, "ari_ngoai_lai_mean"].iloc[0])),
-        xytext=(6.5, 0.535),
-        fontsize=8.8,
-        fontweight="bold",
-        color=MAU_OUTLIER,
-        arrowprops=dict(arrowstyle="->", color=MAU_OUTLIER, lw=1.3),
-    )
+    if 4 in set(ds):
+        ax1.axvline(4, color="#64748B", linestyle=":", lw=1.4)
+        ari_p4 = float(sub_p.loc[sub_p["d"] == 4, "ari_sach_mean"].iloc[0])
+        ax1.text(4.15, 0.515, f"d=4 (95% PS)\nPAM đạt {ari_p4:.3f}", fontsize=8.5, color="#334155")
+    if 7 in set(ds):
+        ax1.axvline(7, color="#0F766E", linestyle=":", lw=1.4)
+        ari_p7 = float(sub_p.loc[sub_p["d"] == 7, "ari_sach_mean"].iloc[0])
+        ax1.text(7.15, 0.708, f"d=7 (99,6% PS)\nĐỉnh PAM = {ari_p7:.3f}", fontsize=8.5, color=MAU_PAM, fontweight="bold")
+    if 5 in set(ds):
+        ax1.annotate(
+            "Từ d ≥ 5, K-Means sụp\nmạnh khi có 1% ngoại lai!",
+            xy=(5, float(sub_k.loc[sub_k["d"] == 5, "ari_ngoai_lai_mean"].iloc[0])),
+            xytext=(6.5, 0.535),
+            fontsize=8.8,
+            fontweight="bold",
+            color=MAU_OUTLIER,
+            arrowprops=dict(arrowstyle="->", color=MAU_OUTLIER, lw=1.3),
+        )
 
     ax1.set_title("(a) ARI của PAM vs K-Means theo số chiều PCA d (k = 7)", fontsize=11.5, fontweight="bold")
     ax1.set_xlabel("Số chiều PCA giữ lại d (thành phần chính)", fontsize=10.5)
@@ -217,7 +224,8 @@ def ve_hinh_09_quet_pca_va_ngoai_lai(bang_ts: pd.DataFrame) -> Path:
     ax2.set_ylabel("ΔARI = ARI(ngoại lai) − ARI(sạch) (không đơn vị)", fontsize=10.5)
     ax2.set_xticks(x)
     ax2.set_xticklabels(ds)
-    ax2.legend(loc="lower left", fontsize=9, frameon=True)
+    ax2.set_ylim(-0.115, 0.008)
+    ax2.legend(loc="lower left", fontsize=8.8, frameon=True)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.4)
 
     fig.suptitle("Hình 9: Ảnh hưởng của giảm chiều PCA (d = 2..16) lên hiệu năng và độ bền trước 1% ngoại lai (10 seeds)", fontsize=12.8, fontweight="bold", y=1.02)
@@ -442,64 +450,72 @@ def ve_hinh_13_baseline_va_nhom_dac_trung(bang_ts: pd.DataFrame) -> Path:
     return out
 
 
-def ve_hinh_14_mo_rong_mahalanobis() -> Path:
-    """Hình 14 (Hướng mở rộng A): Số điều kiện Cov theo d, so sánh 3 lối đo khoảng cách & Ma trận trùng lặp."""
-    df_cond = pd.read_csv(THU_MUC_BANG / "mo_rong_mahalanobis_so_dieu_kien.csv")
-    df_3loi = pd.read_csv(THU_MUC_BANG / "mo_rong_mahalanobis_bang3loi.csv")
-    df_ari_3x3 = pd.read_csv(THU_MUC_BANG / "mo_rong_mahalanobis_trung_lap_ari.csv", index_col=0)
+def ve_hinh_14_mo_rong_ward() -> Path:
+    """Hình 14 (Hướng mở rộng B): Cây Dendrogram 7 giống, quét k=2..15 & Bảng đếm chéo tại mức cắt tốt nhất."""
+    df_quet = pd.read_csv(THU_MUC_BANG / "mo_rong_ward_quet_k.csv")
+    df_bc = pd.read_csv(THU_MUC_BANG / "mo_rong_ward_bang_cheo.csv", index_col=0)
+    Z_7 = np.load(THU_MUC_BANG / "mo_rong_ward_Z_7giong.npy")
+    info = json.loads((THU_MUC_BANG / "mo_rong_ward_kiem_chung.json").read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(1, 3, figsize=(17.5, 5.4), gridspec_kw={"width_ratios": [1.15, 1.15, 1.0]})
+    fig, axes = plt.subplots(1, 3, figsize=(18.2, 5.6), gridspec_kw={"width_ratios": [1.15, 1.15, 1.05]})
 
-    # (a) Số điều kiện theo d (thang log)
+    # (a) Biểu đồ cây phân cấp Ward của 7 tâm giống đậu
     ax = axes[0]
-    ds = df_cond["so_chieu_pca_d"].to_numpy()
-    conds = df_cond["cond_Cov_d"].to_numpy()
-    ax.semilogy(ds, conds, "-o", color="#DC2626", lw=2.3, markersize=6, label="cond(Cov_d) = λ_max / λ_min")
-    ax.axhline(1e4, color="#1E293B", linestyle="--", lw=1.4, label="Ngưỡng mất ổn định 10⁴")
-    ax.axvline(12, color="#B91C1C", linestyle=":", lw=1.4)
-    ax.annotate("Bắt đầu vượt 10⁴\ntại d = 12 (30.738)", xy=(12, 30738), xytext=(5.5, 1.2e5),
-                fontsize=8.8, fontweight="bold", color="#991B1B",
-                arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.2))
-    ax.set_title("(a) Số điều kiện ma trận hiệp phương sai theo d", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Số chiều PCA giữ lại d (thành phần)", fontsize=10)
-    ax.set_ylabel(r"Số điều kiện $\mathrm{cond}(\mathrm{Cov}_d)$ (thang $\log_{10}$)", fontsize=10)
-    ax.set_xticks(ds)
-    ax.legend(loc="upper left", fontsize=8.5, frameon=True)
-    ax.grid(True, which="both", linestyle="--", alpha=0.35)
+    ve_cay_ward(
+        Z_7,
+        nhan_la=info["thu_tu_giong"],
+        nguong_cat=float(Z_7[min(3, len(Z_7) - 1), 2]) + 0.65,
+        ax=ax,
+        tieu_de="(a) Dendrogram Ward 7 tâm giống đậu",
+    )
+    cap_d = " & ".join(info["cap_gan_nhat_ward"])
+    ax.text(
+        0.02, 0.97,
+        f"Cophenetic (7 giống) = {info['cophenetic_7giong']:.3f}\n"
+        f"Cophenetic ({info['n_mau_cophenetic']} hạt) = {info['cophenetic_mau']:.3f}\n"
+        f"Gộp đầu: {cap_d}\n(RF nhầm {info['so_nham_rf_cap_gan_nhat']} hạt, hạng #{info['hang_nham_rf_trong_21_cap']}/21)",
+        transform=ax.transAxes, va="top", fontsize=8.0,
+        bbox=dict(boxstyle="round,pad=0.3", fc="#F0FDFA", ec="#0F766E", alpha=0.94),
+    )
 
-    # (b) So sánh 3 lối đo (+ Tikhonov) trên ARI, NMI, Silhouette
+    # (b) Quét số cụm k = 2..15 trên Ward (ARI & Silhouette)
     ax = axes[1]
-    order = ["Euclid_16D_ChuanHoa", "Euclid_PCA_d4", "Mahalanobis_Tikhonov", "Mahalanobis_SVD_pinv"]
-    short = ["Euclid\n16D", "Euclid\nPCA d=4", "Mahal.\nTikhonov", "Mahal.\nSVD pinv"]
-    sub = df_3loi.set_index("phuong_phap").loc[order]
-    x = np.arange(len(order))
-    w = 0.26
-    ax.bar(x - w, sub["ari_mean"], w, yerr=sub["ari_std"], capsize=3, color=MAU_PAM, label="ARI")
-    ax.bar(x, sub["nmi_mean"], w, yerr=sub["nmi_std"], capsize=3, color=MAU_KMEANS, label="NMI")
-    ax.bar(x + w, sub["sil_mean"], w, yerr=sub["sil_std"], capsize=3, color=MAU_SIL, label="Silhouette")
-    for i, v in enumerate(sub["ari_mean"]):
-        ax.text(i - w, v + float(sub["ari_std"].iloc[i]) + 0.015, f"{v:.3f}", ha="center", fontsize=8.3, fontweight="bold", color=MAU_PAM)
-    ax.set_xticks(x)
-    ax.set_xticklabels(short, fontsize=9.2)
-    ax.set_ylim(0, 0.86)
-    ax.set_ylabel("Giá trị chỉ số (Mean ± SD, 10 seeds, k = 7)", fontsize=10)
-    ax.set_title("(b) So sánh 3 lối đo khoảng cách (PAM, k = 7)", fontsize=11, fontweight="bold")
-    ax.legend(loc="upper right", fontsize=8.5, frameon=True)
-    ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+    ks = df_quet["k"].to_numpy()
+    ari_v = df_quet["ari"].to_numpy()
+    sil_v = df_quet["silhouette"].to_numpy()
+    ax.plot(ks, ari_v, "-o", color=MAU_PAM, lw=2.3, markersize=5.5, label="ARI (Ward tự viết)")
+    ax.plot(ks, sil_v, "--^", color=MAU_SIL, lw=2.0, markersize=5.5, label="Hệ số bóng Silhouette")
+    ax.axvline(7, color="#475569", linestyle=":", lw=1.4, label="k = 7 (số giống thật)")
 
-    # (c) Ma trận trùng lặp 3×3 (ARI giữa các phân hoạch)
+    k_tot = int(info["k_tot_ari"])
+    ari_tot = float(info["ari_k_tot"])
+    ax.scatter([k_tot], [ari_tot], s=110, color="#DC2626", zorder=6)
+    ax.annotate(
+        f"Tốt nhất: k = {k_tot}\nARI = {ari_tot:.3f}\n(k=7: {info['ari_k7']:.3f})",
+        xy=(k_tot, ari_tot),
+        xytext=(2.3, 0.65),
+        fontsize=8.6, fontweight="bold", color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.3", fc="#FEF2F2", ec="#DC2626", alpha=0.94),
+        arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.2),
+    )
+    ax.set_title(f"(b) Cắt cây Ward k = 2..15 ({info['so_hat_ward']:,} hạt Train)", fontsize=11, fontweight="bold")
+    ax.set_xlabel("Số nhóm cắt cây k", fontsize=10)
+    ax.set_ylabel("Giá trị chỉ số ARI / Silhouette", fontsize=10)
+    ax.set_xticks(ks)
+    ax.set_ylim(0.18, 0.80)
+    ax.legend(loc="upper right", fontsize=8.4, frameon=True)
+    ax.grid(True, linestyle="--", alpha=0.4)
+
+    # (c) Bảng đếm chéo tại mức cắt tốt nhất
     ax = axes[2]
-    ten_ngan = {"Euclid_16D_ChuanHoa": "Euclid 16D", "Euclid_PCA_d4": "PCA d=4", "Mahalanobis_SVD_pinv": "Mahal. SVD"}
-    mat_disp = df_ari_3x3.rename(index=ten_ngan, columns=ten_ngan)
-    sns.heatmap(mat_disp, annot=True, fmt=".3f", cmap="PuBu", vmin=0.4, vmax=1.0, linewidths=0.8,
-                cbar_kws={"label": "ARI giữa 2 phân hoạch"}, ax=ax)
-    ax.set_title("(c) Ma trận trùng lặp 3×3 (ARI)", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Phương pháp đối chiếu", fontsize=10)
-    ax.set_ylabel("Phương pháp gốc", fontsize=10)
+    sns.heatmap(df_bc, annot=True, fmt="d", cmap="YlGnBu", linewidths=0.6, cbar_kws={"label": "Số hạt đậu"}, ax=ax)
+    ax.set_title(f"(c) Bảng đếm chéo Ward tại k = {k_tot}", fontsize=11, fontweight="bold")
+    ax.set_xlabel("Cụm Ward tự động", fontsize=10)
+    ax.set_ylabel("Giống đậu thật (7 lớp)", fontsize=10)
 
-    fig.suptitle("Hình 14 (Hướng mở rộng A): Phân tích khoảng cách Mahalanobis, suy biến ma trận và độ lệch phân hoạch", fontsize=12.8, fontweight="bold", y=1.03)
+    fig.suptitle("Hình 14 (Hướng mở rộng B): Gom cụm phân cấp Ward, biểu đồ cây Dendrogram và kiểm chứng chéo", fontsize=12.8, fontweight="bold", y=1.03)
     plt.tight_layout()
-    out = THU_MUC_HINH / "hinh_14_mo_rong_mahalanobis.png"
+    out = THU_MUC_HINH / "hinh_14_mo_rong_ward.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out
@@ -522,7 +538,7 @@ def sinh_tat_ca_hinh() -> list[Path]:
         ve_hinh_11_bang_cheo(),
         ve_hinh_12_scatter_pca2d(),
         ve_hinh_13_baseline_va_nhom_dac_trung(bang_ts),
-        ve_hinh_14_mo_rong_mahalanobis(),
+        ve_hinh_14_mo_rong_ward(),
     ]
     for i, p in enumerate(ds_hinh, start=7):
         print(f"[{i:02d}/14] Đã lưu {p.name}")

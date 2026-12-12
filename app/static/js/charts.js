@@ -289,7 +289,7 @@ function drawErrorBarChart(canvas, items) {
   const { ctx, w, h } = prepCanvas(canvas);
   const pad = { l: 54, r: 16, t: 22, b: 64 };
   const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
-  const { sy, pw, ph } = drawAxes(ctx, w, h, pad, 'Phương pháp / Mốc đối chứng', 'ARI (Mean ± SD, không đơn vị)', null, yTicks, 0, items.length, 0, 0.95);
+  const { sy, pw, ph } = drawAxes(ctx, w, h, pad, 'Phương pháp / Mốc đối chứng', 'ARI (Mean ± SD, không đơn vị)', null, yTicks, 0, items.length, 0, 1.0);
 
   const slot = pw / items.length;
   const bw = Math.min(44, slot * 0.62);
@@ -302,7 +302,7 @@ function drawErrorBarChart(canvas, items) {
 
     // Thanh sai số ± SD
     if (it.sd > 0) {
-      const yHi = sy(Math.min(0.95, it.mean + it.sd));
+      const yHi = sy(Math.min(1.0, it.mean + it.sd));
       const yLo = sy(Math.max(0, it.mean - it.sd));
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 1.8;

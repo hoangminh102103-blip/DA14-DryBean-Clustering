@@ -14,8 +14,15 @@ Bổ sung kiểm tra nghiệp vụ:
 
 from __future__ import annotations
 
+import sys
 import time
+from pathlib import Path
 from typing import Any
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -23,7 +30,7 @@ from pydantic import BaseModel, Field
 
 from app.state import ctx
 from data.tien_xu_ly import ap_chuan_hoa
-from models.pca import chieu
+from models.giam_chieu import chieu
 
 router = APIRouter(prefix="/api", tags=["Màn 2 - Suy luận"])
 
@@ -267,3 +274,9 @@ def du_doan_mot_hat(req: DuDoanRequest):
         "dac_trung_dau_vao": {c: round(float(x_vec[0, j]), 6) for j, c in enumerate(ctx.ten_cot)},
         "ket_qua_mo_hinh": ket_qua,
     }
+
+
+if __name__ == "__main__":
+    kq = du_doan_mot_hat(DuDoanRequest(sample_index=0))
+    print(f"[OK] app/api/du_doan.py: nhãn thật='{kq['nhan_that']}', đã suy luận {len(kq['ket_qua_mo_hinh'])} mô hình.")
+

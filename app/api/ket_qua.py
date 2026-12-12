@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -17,8 +26,9 @@ BANG_HOP_LE = {
     "kiem_dinh_wilcoxon": "kiem_dinh_wilcoxon.csv",
     "phan_lop_moc_tren": "phan_lop_moc_tren.csv",
     "khao_sat_nhom_dac_trung": "khao_sat_nhom_dac_trung.csv",
-    "mo_rong_mahalanobis_bang3loi": "mo_rong_mahalanobis_bang3loi.csv",
-    "mo_rong_mahalanobis_so_dieu_kien": "mo_rong_mahalanobis_so_dieu_kien.csv",
+    "mo_rong_ward_quet_k": "mo_rong_ward_quet_k.csv",
+    "mo_rong_ward_7giong": "mo_rong_ward_7giong.csv",
+    "mo_rong_ward_bang_cheo": "mo_rong_ward_bang_cheo.csv",
     "bo_nho_ma_tran": "bo_nho_ma_tran.csv",
 }
 
@@ -46,8 +56,9 @@ def lay_toan_bo_ket_qua():
         "kiem_dinh_wilcoxon": _doc_csv_records("kiem_dinh_wilcoxon.csv"),
         "phan_lop_moc_tren": _doc_csv_records("phan_lop_moc_tren.csv"),
         "khao_sat_nhom_dac_trung": _doc_csv_records("khao_sat_nhom_dac_trung.csv"),
-        "mahalanobis_3loi": _doc_csv_records("mo_rong_mahalanobis_bang3loi.csv"),
-        "mahalanobis_so_dieu_kien": _doc_csv_records("mo_rong_mahalanobis_so_dieu_kien.csv"),
+        "ward_quet_k": _doc_csv_records("mo_rong_ward_quet_k.csv"),
+        "ward_7giong": _doc_csv_records("mo_rong_ward_7giong.csv"),
+        "ward_kiem_chung": json.loads((THU_MUC_BANG / "mo_rong_ward_kiem_chung.json").read_text(encoding="utf-8")) if (THU_MUC_BANG / "mo_rong_ward_kiem_chung.json").exists() else {},
         "bo_nho_ma_tran": _doc_csv_records("bo_nho_ma_tran.csv"),
         "bang_cheo_k7": {
             "rows": bc_k7.index.tolist(),
@@ -66,3 +77,9 @@ def tai_ve_csv(table: str = Query(default="bang_truoc_sau", description="Tên b�
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"Chưa tìm thấy tệp {path.name}. Hãy chạy experiments/chay.py.")
     return FileResponse(path=str(path), media_type="text/csv", filename=path.name)
+
+
+if __name__ == "__main__":
+    kq = lay_toan_bo_ket_qua()
+    print(f"[OK] app/api/ket_qua.py: đã đọc {len(kq['bang_truoc_sau'])} dòng bảng trước-sau từ results/bang/.")
+

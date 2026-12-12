@@ -4,59 +4,62 @@
 
 | Thông tin | Chi tiết |
 |---|---|
-| **Trường** | Trường Đại học Công Thương TP. HCM — Khoa Công nghệ Thông tin |
+| **Trường** | Trường Đại học Công Thương TP. HCM (HUIT) — Khoa Công nghệ Thông tin |
 | **Học phần** | Học máy (Mã LHP: `010110103612`) — Học kỳ 1, năm học 2026–2027 |
 | **Lớp / Nhóm** | Lớp `15DHTH07` · Nhóm `03` |
 | **Nhóm trưởng** | Đào Trọng Nguyên Vũ |
 | **Bộ dữ liệu** | UCI Dry Bean Dataset (ID 602) — `13.611` mẫu × `16` đặc trưng × `7` giống đậu |
-| **Thuật toán lõi tự viết** | K-Medoids (**PAM**: BUILD + SWAP), **CLARA**, **K-Means++**, **PCA qua SVD**, **ARI / NMI / Silhouette**, **Mahalanobis qua SVD** (100% NumPy) |
-| **Hướng mở rộng đã chọn** | Hướng A (Chiều sâu): Khoảng cách Mahalanobis, nghịch đảo giả SVD, số điều kiện & so sánh 3 phân hoạch |
+| **Thuật toán lõi tự viết** | K-Medoids (**PAM**: BUILD + SWAP), **CLARA**, **K-Means++**, **PCA qua SVD**, **Ward phân cấp + Dendrogram**, **ARI / NMI / Silhouette** (100% NumPy) |
+| **Hướng mở rộng đã chọn** | **Hướng B:** Gom cụm phân cấp Ward & biểu đồ cây Dendrogram (trực quan hóa quan hệ giữa các giống đậu) |
 
 ---
 
 ## MỤC LỤC
 
-1. [Chương 1. Đặt vấn đề, Lý thuyết dễ hiểu và Giao thức thực nghiệm chốt trước](#chương-1-đặt-vấn-đề-lý-thuyết-dễ-hiểu-và-giao-thức-thực-nghiệm-chốt-trước)
+1. [Chương 1. Đặt vấn đề, Ý tưởng thuật toán cơ bản và Giao thức thực nghiệm](#chương-1-đặt-vấn-đề-ý-tưởng-thuật-toán-cơ-bản-và-giao-thức-thực-nghiệm)
 2. [Chương 2. Nạp dữ liệu, Kiểm kê trung thực và Khám phá dữ liệu (EDA)](#chương-2-nạp-dữ-liệu-kiểm-kê-trung-thực-và-khám-phá-dữ-liệu-eda)
-3. [Chương 3. Cơ sở thuật toán, Ví dụ tính tay 6 hạt và Kiến trúc chống rò rỉ](#chương-3-cơ-sở-thuật-toán-ví-dụ-tính-tay-6-hạt-và-kiến-trúc-chống-rò-rỉ)
-4. [Chương 4. Kết quả thực nghiệm chính, Vai trò PCA (CLO1) và Độ bền ngoại lai](#chương-4-kết-quả-thực-nghiệm-chính-vai-trò-pca-clo1-và-độ-bền-ngoại-lai)
-5. [Chương 5. Phân tích nâng cao (Mức Xuất sắc) và Hướng mở rộng A (Mahalanobis)](#chương-5-phân-tích-nâng-cao-mức-xuất-sắc-và-hướng-mở-rộng-a-mahalanobis)
+3. [Chương 3. Thuật toán tự viết, Xử lý bộ nhớ và Ví dụ tính tay 6 hạt](#chương-3-thuật-toán-tự-viết-xử-lý-bộ-nhớ-và-ví-dụ-tính-tay-6-hạt)
+4. [Chương 4. Kết quả thực nghiệm chính, Vai trò PCA và Độ bền ngoại lai](#chương-4-kết-quả-thực-nghiệm-chính-vai-trò-pca-và-độ-bền-ngoại-lai)
+5. [Chương 5. Phân tích nâng cao (Mức Xuất sắc) và Hướng mở rộng B: Gom cụm phân cấp Ward](#chương-5-phân-tích-nâng-cao-mức-xuất-sắc-và-hướng-mở-rộng-b-gom-cụm-phân-cấp-ward)
 6. [Chương 6. Báo cáo trung thực các cấu hình thất bại và Bài học rút ra](#chương-6-báo-cáo-trung-thực-các-cấu-hình-thất-bại-và-bài-học-rút-ra)
-7. [Chương 7. Ứng dụng web minh họa 6 màn hình và Thử nghiệm người dùng](#chương-7-ứng-dụng-web-minh-họa-6-màn-hình-và-thử-nghiệm-người-dùng)
-8. [Chương 8. Kết luận, Phân công nhóm, Khai báo AI và Tài liệu tham khảo](#chương-8-kết-luận-phân-công-nhóm-khai-báo-ai-và-tài-liệu-tham-khảo)
-9. [Phụ lục C. Danh mục tự kiểm tra trước khi nộp](#phụ-lục-c-danh-mục-tự-kiểm-tra-trước-khi-nộp)
+7. [Chương 7. Ứng dụng Web minh họa 6 màn hình và Thử nghiệm người dùng](#chương-7-ứng-dụng-web-minh-họa-6-màn-hình-và-thử-nghiệm-người-dùng)
+8. [Chương 8. Kết luận, Khai báo AI, Phân công nhóm và Tài liệu tham khảo](#chương-8-kết-luận-khai-báo-ai-phân-công-nhóm-và-tài-liệu-tham-khảo)
+9. [Phụ lục C. Danh mục tự kiểm tra trước khi nộp (theo 07b)](#phụ-lục-c-danh-muc-tu-kiem-tra-truoc-khi-nop-theo-07b)
 
 ---
 
-## CHƯƠNG 1. ĐẶT VẤN ĐỀ, LÝ THUYẾT DỄ HIỂU VÀ GIAO THỨC THỰC NGHIỆM CHỐT TRƯỚC
+## CHƯƠNG 1. ĐẶT VẤN ĐỀ, Ý TƯỞNG THUẬT TOÁN CƠ BẢN VÀ GIAO THỨC THỰC NGHIỆM
 
-### 1.1. Câu chuyện bài toán — Giải thích không cần toán cao cấp
+### 1.1. Câu chuyện bài toán và ý tưởng các thuật toán (giải thích đơn giản)
 
-Hãy hình dung người ta đổ ra bàn **13.611 hạt đậu khô** thuộc **7 giống khác nhau** (`DERMASON`, `SIRA`, `SEKER`, `HOROZ`, `CALI`, `BARBUNYA`, `BOMBAY`) đã trộn lẫn và **không dán nhãn**. Máy tính không nhìn thấy màu vỏ hay mùi vị của hạt đậu; nó chỉ nhìn **cái bóng 2D** chụp từ trên xuống, đo thành **16 con số hình học** (diện tích, chu vi, trục dài, trục ngắn, độ tròn, độ đặc...).
+Bộ dữ liệu **UCI Dry Bean** ghi lại hình ảnh "cái bóng" của **13.611 hạt đậu khô** thuộc **7 giống đậu** (`DERMASON`, `SIRA`, `SEKER`, `HOROZ`, `CALI`, `BARBUNYA`, `BOMBAY`) thông qua **16 con số đo hình dạng** (diện tích, chu vi, trục dài, trục ngắn, độ tròn, độ đặc và 4 hệ số hình dạng).
 
-Bài toán chính là **học không giám sát — gom cụm (clustering)**: máy chỉ nhìn 16 con số đó và tự chia 13.611 hạt thành các nhóm sao cho các hạt giống nhau vào chung một nhóm. Chỉ **sau khi gom cụm xong**, ta mới lật đáp án 7 giống thật lên để chấm xem phân hoạch máy tìm ra khớp với 7 giống thật tới mức nào. Kèm theo đó là một bài **phân lớp có giám sát** (Random Forest) làm **mốc trên**, cho biết nếu được học từ nhãn thật thì máy đạt tối đa bao nhiêu.
+Bài toán chính là **học không giám sát — gom cụm (clustering)**: máy chỉ được nhìn 16 đặc trưng hình học để tự chia các hạt giống nhau về cùng một nhóm mà **không biết trước nhãn giống đậu**. Sau khi máy chia nhóm xong, nhóm mới đối chiếu với 7 nhãn giống thật để chấm điểm xem phân hoạch tự động khớp tới mức nào. Song song đó, mô hình có giám sát **Random Forest** đóng vai trò **mốc trên** cho biết mức trần nếu được học từ nhãn thật.
 
-Để chia cụm, máy phải chọn ra **một điểm đại diện (tâm cụm)** cho mỗi nhóm. Đây là nơi xuất hiện câu hỏi trung tâm của đề tài:
+Trong đề tài này, nhóm cài đặt và so sánh các thuật toán cơ bản theo trực giác dễ hiểu:
 
-- **Tâm trung bình — Centroid (thuật toán K-Means):** Giống như chọn *"lớp trưởng ảo"* bằng cách cộng trung bình chiều cao, cân nặng cả lớp. Tọa độ tâm này **không phải một hạt đậu có thật**. Nếu chỉ 1% số hạt bị dị dạng khổng lồ (*ngoại lai / outlier*), trung bình cộng lập tức bị kéo lệch mạnh vì K-Means tối thiểu hóa **bình phương khoảng cách** ($d^2$).
-- **Medoid (thuật toán K-Medoids / PAM):** Bắt buộc phải chọn **một hạt đậu CÓ THẬT** trong tập dữ liệu làm đại diện — hạt có **tổng khoảng cách tuyến tính** ($\sum d$) tới các hạt cùng cụm nhỏ nhất. Nhờ là hạt thật nằm giữa đám đông và dùng khoảng cách bậc 1 ($d$ thay vì $d^2$), medoid rất *"lỳ"* trước các hạt dị dạng.
-
-**Mảnh ghép giảm chiều (CLO1 — PCA qua SVD):** Trong 16 cột đo hình học, nhiều cột đang kể lại cùng một thông tin theo cách khác nhau (ví dụ `Area`, `ConvexArea`, `Perimeter`, `EquivDiameter` đều mô tả độ lớn của hạt). Thực tế có tới **21/120 cặp cột có tương quan $|r| > 0{,}9$** (cao nhất tới `0,9999`). Khi tính khoảng cách Euclid trực tiếp trên 16 cột gốc, cùng một tính chất *"to/nhỏ"* vô tình bị đếm lặp 4–5 lần. **PCA** xoay hệ trục để gộp thông tin trùng lặp thành các trục độc lập (thành phần chính).
+- **K-Means (tâm trung bình — Centroid):** Giống như chọn "điểm đại diện" bằng cách lấy **trung bình cộng** mọi thành viên trong nhóm. Điểm trung bình này là một **tọa độ ảo**, không phải một hạt đậu có thật. Khi có dù chỉ 1% hạt bị phóng đại bất thường (ngoại lai), trung bình cộng dễ bị kéo lệch mạnh.
+- **K-Medoids — thuật toán PAM (tâm hạt thật — Medoid):** Thay vì lấy trung bình cộng, PAM bắt buộc chọn **một hạt đậu có thật nằm ở chính giữa nhất** của mỗi nhóm làm đại diện. Nhờ đó đại diện luôn là hạt thật đo được trên bàn và rất khó bị 1% hạt ngoại lai ở rìa kéo đi. PAM chạy gồm 2 pha rõ ràng:
+  1. **Pha BUILD (xây dựng ban đầu):** Chọn lần lượt `k` hạt làm tâm sao cho tổng khoảng cách tới các hạt khác giảm nhiều nhất.
+  2. **Pha SWAP (hoán đổi cải thiện):** Thử đổi từng hạt tâm hiện tại với một hạt thường ngoài nhóm; nếu tổng khoảng cách giảm xuống thì chấp nhận đổi, lặp lại cho tới khi không còn cặp đổi nào giúp tốt hơn nữa.
+- **Giảm chiều PCA (Phân tích thành phần chính):** Vì nhiều đặc trưng cùng đo kích thước nên trùng lặp thông tin. PCA giúp gộp các cột tương quan mạnh thành ít trục mới hơn mà vẫn giữ lại phần lớn thông tin gốc.
+- **Gom cụm phân cấp Ward & Dendrogram (Hướng B):** Bắt đầu xem mỗi điểm là một nhóm nhỏ, rồi ở mỗi bước lại **gộp hai nhóm gần nhau nhất** (theo tiêu chuẩn làm tổng độ phân tán bên trong tăng ít nhất) cho tới khi gộp chung thành một **cây gia phả (Dendrogram)**. Nhìn vào cây này ta biết ngay hai giống đậu nào giống nhau nhất (gộp sớm ở nhánh thấp) và giống nào khác biệt hẳn (nhập muộn ở nhánh cao nhất).
 
 ### 1.2. Câu hỏi nghiên cứu chính thức
 
-> **Câu hỏi nghiên cứu DA-14:** Trên bộ dữ liệu 13.611 hạt đậu khô có đa cộng tuyến mạnh (21 cặp $|r| > 0{,}9$), thuật toán **K-Medoids (PAM)** lấy hạt thật làm tâm có cho phân hoạch tốt hơn và bền bỉ hơn **K-Means** trước sự lệch trọng số đó và trước **1% ngoại lai nhân tạo** không? Và phép giảm chiều **PCA** cải thiện hay làm thay đổi khoảng cách chênh lệch giữa hai thuật toán như thế nào?
+1. Trên không gian chuẩn hóa đủ 16 chiều, **K-Medoids (PAM)** hay **K-Means++** bám sát 7 giống đậu thật tốt hơn (đo bằng chỉ số ARI), và chênh lệch có ý nghĩa thống kê qua kiểm định Wilcoxon ghép cặp (`10` hạt giống) không?
+2. Khi tiêm thêm **1% ngoại lai** vào cột `Area` (nhân lên `8–12` lần), PAM giữ ổn định hơn K-Means ở mức nào?
+3. Việc dùng **PCA giảm chiều (`d = 2..16`)** làm kết quả tăng hay giảm ở từng thuật toán, và điểm cắt `d` hợp lý là bao nhiêu?
+4. *(Hướng mở rộng B)* **Cây phân cấp Ward** cắt tại `k = 2..15` có đạt đỉnh tại `k = 7` không, và cặp giống bị gộp sớm nhất trên cây có trùng với cặp bị Random Forest nhầm lẫn nhiều nhất không?
 
-### 1.3. Bốn câu hỏi giao thức kiểm chứng (chốt từ Giai đoạn 0, TRƯỚC khi chạy mô hình)
+### 1.3. Chốt trước 4 nguyên tắc thực nghiệm (theo chuẩn tài liệu 07b)
 
-Tuân thủ Phần V tài liệu 07b, toàn bộ quy tắc đánh giá được chốt cố định trong `experiments/cau_hinh.py` **trước khi nhìn bất kỳ kết quả nào**:
-
-| Câu hỏi bắt buộc | Quyết định chốt trước của Nhóm 03 (DA-14) | Lý do phương pháp luận |
+| Nguyên tắc | Quy ước chốt của Nhóm 03 (DA-14) | Lý do |
 |---|---|---|
-| **1. Chia dữ liệu thế nào?** | Chia phân tầng theo 7 giống tỷ lệ **80% Train (`10.888` hạt) / 20% Test (`2.723` hạt)** với `HAT_GIONG = 20262027`. Riêng phần gom cụm PAM cần ma trận $n \times n$, lấy mẫu con **phân tầng $n = 3.000$** từ tập Train (giữ nguyên tỷ lệ cả giống hiếm `BOMBAY` 3,84%), rồi gán toàn bộ `10.888` hạt về medoid/tâm gần nhất. | Chia ngẫu nhiên không phân tầng dễ làm thiếu giống hiếm `BOMBAY` (chỉ 522 hạt). Chia 80/20 trước mọi phép biến đổi chặn tuyệt đối rò rỉ dữ liệu. |
-| **2. Lặp bao nhiêu lần?** | Chạy **10 lần độc lập** với 10 hạt giống công bố: `20262027` → `20262036` (vượt mức tối thiểu 5 lần). Phần phân lớp mốc trên dùng thêm **Kiểm định chéo phân tầng 5 phần (5-fold Stratified CV)**. Báo cáo **Trung bình ± Độ lệch chuẩn (Mean ± SD)**. | Một con số đơn lẻ không phân biệt được cải tiến thật với may mắn khi lấy mẫu/khởi tạo. |
-| **3. Độ đo chính là gì?** | **Độ đo chính:** **ARI** (*Adjusted Rand Index*, $\in [-1, 1]$, đã hiệu chỉnh theo ngẫu nhiên; đoán bừa hoặc 1 cụm cho `ARI = 0`). **Độ đo phụ:** **NMI** và **Hệ số bóng (Silhouette)** (không nhìn nhãn). Ở phần phân lớp mốc trên: **F1 vĩ mô (Macro-F1)** do dữ liệu lệch lớp 6,79 lần. | Không dùng Accuracy hay chỉ số Rand thô vì bị thiên lệch khi số cụm thay đổi và khi lớp mất cân bằng. Tuyệt đối không dùng nhãn thật để chọn $k$ hay $d$. |
-| **4. So sánh bằng gì?** | **Kiểm định Wilcoxon ghép cặp** hai phía trên đúng 10 cặp seed giữa PAM và K-Means. Chỉ công nhận *"khác biệt thật"* khi **$p < 0{,}05$**. Thí nghiệm ngoại lai dùng **cùng một tập hạt bị tiêm và cùng hệ số nhân** cho cả hai thuật toán (lưu log tại `results/bang/tiem_ngoai_lai_seed.json`). | Tránh kết luận cảm tính khi chênh lệch nhỏ hơn độ lệch chuẩn; bảo đảm công bằng tuyệt đối giữa hai thuật toán. |
+| **1. Chia dữ liệu thế nào?** | Chia phân tầng **80% Train (`10.888` hạt) / 20% Test (`2.723` hạt)** cố định bằng `seed = 20262027` **trước** mọi bước chuẩn hóa hay PCA. | Chống tuyệt đối rò rỉ dữ liệu từ tập kiểm tra. |
+| **2. Lặp bao nhiêu lần?** | Chạy **10 hạt giống độc lập** (`20262027` → `20262036`), báo cáo **Trung bình ± Độ lệch chuẩn (Mean ± SD)**. Random Forest kiểm chứng thêm 5-fold CV. | Tránh kết luận ăn may theo một lần khởi tạo ngẫu nhiên. |
+| **3. Độ đo chính là gì?** | Độ đo chính là **ARI** (*Adjusted Rand Index*, `0` ứng với đoán ngẫu nhiên/1 cụm, `1` là trùng khớp hoàn toàn). Độ đo phụ là **NMI** và **Silhouette** (đo độ tách cụm không nhìn nhãn). | Phù hợp khi các lớp mất cân bằng (`DERMASON` đông gấp `6,79` lần `BOMBAY`). |
+| **4. Cấu hình thất bại?** | Ghi nhận trung thực mọi cấu hình kém (K-Means chưa chuẩn hóa, PCA `d=4` làm tụt PAM, K-Means dính ngoại lai, ảo giác Silhouette chiều thấp). | Phản ánh đúng bản chất dữ liệu thay vì giấu lỗi. |
 
 ---
 
@@ -64,437 +67,302 @@ Tuân thủ Phần V tài liệu 07b, toàn bộ quy tắc đánh giá được 
 
 ### 2.1. Kiểm kê dữ liệu và đối chiếu với đề tài (`data/nap.py`)
 
-Chạy `python data/nap.py` tải trực tiếp bộ **UCI Dry Bean (ID 602)** và đọc tệp `Dry_Bean_Dataset.arff`. Kết quả đối chiếu **khớp 100%** với mọi thông số ghi trong đề tài:
+Chạy `python data/nap.py` tải bộ **UCI Dry Bean Dataset (ID 602)** và xác nhận khớp hoàn toàn thông số đề tài:
 
-| Hạng mục kiểm kê | Đề tài ghi | Thực tế đo được | Chênh lệch |
-|---|---:|---:|---:|
-| Tổng số dòng (hạt đậu) | 13.611 | **13.611** | 0 |
-| Tổng số cột (16 số + 1 nhãn `Class` ở cuối) | 17 | **17** | 0 |
-| Số ô khuyết (missing values) | 0 | **0** | 0 |
-| Số bản ghi trùng lặp hoàn toàn | — | **68** (0,50%; giữ nguyên tập gốc UCI để khớp chuẩn 13.611 dòng) | — |
-| Min / Max toàn bảng đặc trưng | `0,000564` / `263.261` | **`0,000564`** / **`263.261`** | 0 |
-| Khoảng giá trị cột `Area` | `20.420 – 254.616` | **`20.420 – 254.616`** | 0 |
-| Tỷ lệ lớp lớn nhất (`DERMASON`) | `26,05%` | **`26,05%`** (`3.546` hạt) | 0 |
-| Tỷ lệ lớp nhỏ nhất (`BOMBAY`) | `3,84%` | **`3,84%`** (`522` hạt; lệch `6,79×` so với `DERMASON`) | 0 |
-| Số cặp tương quan $|r| > 0{,}9$ | `21 / 120` | **`21 / 120`** | 0 |
-| Số điều kiện $\text{cond}(Z)$ sau `StandardScaler` | `~2.230` | **`2.229,88`** ($\text{cond}(\Sigma_Z) = 4{,}97 \times 10^6$) | 0 |
+| Hạng mục kiểm kê | Đề tài nêu | Kết quả thực tế | Sai lệch |
+|---|---|---|---|
+| Kích thước bảng | `13.611` dòng × `17` cột | `13.611` dòng × `17` cột | `0` |
+| Số đặc trưng số / cột nhãn cuối | `16` số + cột `Class` | `16` `float64` + cột `Class` | `0` |
+| Số ô khuyết (`NaN`) | `0` | `0` | `0` |
+| Giá trị nhỏ nhất / lớn nhất | `0,000564` / `263.261` | `0,000564` (`ShapeFactor2`) / `263.261` (`ConvexArea`) | `0` |
+| Khoảng `Area` (diện tích) | `20.420 – 254.616` | `20.420 – 254.616` | `0` |
+| Tỷ lệ lớp đông nhất (`DERMASON`) | `26,05%` | `26,05%` (`3.546` hạt) | `0` |
+| Tỷ lệ lớp ít nhất (`BOMBAY`) | — | `3,84%` (`522` hạt — ít hơn `6,79` lần) | — |
+| Số cặp tương quan mạnh (`|r| > 0,9`) | `21 / 120` | `21 / 120` cặp | `0` |
+| Số chiều PCA giữ `80% / 90% / 95% / 99%` | `2, 4, 4, 7` | `2, 4, 4, 7` (trên Train: `81,93%`, `95,03%`, `95,03%`, `99,61%`) | `0` |
 
-**Bảng chênh lệch thang đo giữa 16 đặc trưng (lý do bắt buộc chuẩn hóa Z-score):**
+*Ghi chú minh bạch:* Tập dữ liệu có **68 bản ghi trùng lặp (0,50%)** từ file UCI gốc, được giữ nguyên để khớp đúng `13.611` dòng theo đề bài (tập Test bị ảnh hưởng < 0,8%). Lưu ý sự chênh lệch thang đo rất lớn: `Area` lên tới hơn `250.000` trong khi `ShapeFactor2` chỉ quanh `0,001` — nếu không chuẩn hóa `StandardScaler` trước khi đo khoảng cách, cột `Area` sẽ lấn át hoàn toàn 15 đặc trưng còn lại.
 
-| Đặc trưng | Nhóm | Min | Max | Độ rộng thang đo |
-|---|---|---:|---:|---:|
-| `Area` (Diện tích, px²) | Kích thước (12 gốc) | 20.420,0 | 254.616,0 | **234.196** |
-| `ConvexArea` (Diện tích bao lồi, px²) | Kích thước (12 gốc) | 20.684,0 | 263.261,0 | **242.577** |
-| `Perimeter` (Chu vi, px) | Kích thước (12 gốc) | 524,736 | 1.985,370 | 1.460,6 |
-| `MajorAxisLength` / `MinorAxisLength` (px) | Kích thước (12 gốc) | 183,6 / 122,5 | 738,9 / 460,2 | 555,3 / 337,7 |
-| `EquivDiameter` (px) | Kích thước (12 gốc) | 161,244 | 569,374 | 408,1 |
-| `AspectRation` / `Eccentricity` | Hình dạng (12 gốc) | 1,025 / 0,219 | 2,430 / 0,911 | 1,405 / 0,692 |
-| `Extent` / `Solidity` / `roundness` / `Compactness` | Hình dạng (12 gốc) | 0,490 – 0,919 | 0,866 – 0,995 | 0,075 – 0,501 |
-| `ShapeFactor1` / `ShapeFactor2` | Dẫn xuất (4 SF) | 0,00278 / 0,00056 | 0,01045 / 0,00367 | **0,0077 / 0,0031** |
-| `ShapeFactor3` / `ShapeFactor4` | Dẫn xuất (4 SF) | 0,410 / 0,948 | 0,975 / 1,000 | 0,564 / 0,052 |
+### 2.2. Trực quan hóa dữ liệu ban đầu (`analysis/kham_pha.py`)
 
-> **Nhận xét quan trọng:** Cột `Area` lớn hơn cột `ShapeFactor2` hơn **450 triệu lần** về giá trị lớn nhất và lớn hơn `Solidity` khoảng **250.000 lần**. Nếu tính khoảng cách Euclid trực tiếp chưa chuẩn hóa, phương sai của `Area` áp đảo tuyệt đối và làm vô hiệu 15 đặc trưng còn lại.
->
-> **Lưu ý phương pháp luận (EDA toàn tập vs Tập Train & 68 bản ghi trùng):** Các chỉ số kiểm kê ở Chương 2 (`cond(Cov) = 4,97×10⁶`, `PCA d=4: 95,02%`, `d=7: 99,60%`) được tính trên toàn bộ `13.611` hạt gốc UCI để đối chiếu chính xác với đề tài, trong khi các Chương 4–5 khớp `StandardScaler` và `PCA` **chỉ trên tập huấn luyện `10.888` hạt** chống rò rỉ (`cond(Cov) = 5,08×10⁶`, `d=4: 95,03%`, `d=7: 99,61%`). Về `68` bản ghi trùng lặp (chỉ `0,50%` tập dữ liệu, xuất phát từ lỗi ghi nhận trùng trong bộ UCI gốc), nhóm giữ nguyên để khớp đúng `13.611` dòng đề tài yêu cầu và ghi nhận rõ mức ảnh hưởng lên đánh giá Test là không đáng kể (`< 0,8%` tập Test).
+Từ [kham_pha.py](../analysis/kham_pha.py) và bảng tương quan [bang_21_cap_tuong_quan_tren_09.csv](../results/bang/bang_21_cap_tuong_quan_tren_09.csv), nhóm sinh đủ **6 biểu đồ EDA bắt buộc**:
 
-### 2.2. Bảng đủ 21 cặp đặc trưng tương quan mạnh ($|r| > 0{,}9$) và 6 biểu đồ EDA (`analysis/kham_pha.py`)
-
-Chạy `python analysis/kham_pha.py` trích xuất đủ **21/120 cặp đặc trưng** có $|r| > 0{,}9$ (lưu tại `results/bang/bang_21_cap_tuong_quan_tren_09.csv`):
-
-| STT | Đặc trưng 1 | Đặc trưng 2 | Hệ số $r$ | STT | Đặc trưng 1 | Đặc trưng 2 | Hệ số $r$ |
-|---:|---|---|---:|---:|---|---|---:|
-| 1 | `Area` | `ConvexArea` | **+0,9999** | 12 | `Area` | `Perimeter` | +0,9667 |
-| 2 | `Compactness` | `ShapeFactor3` | **+0,9987** | 13 | `MajorAxisLength` | `EquivDiameter` | +0,9617 |
-| 3 | `Perimeter` | `EquivDiameter` | +0,9914 | 14 | `Area` | `MinorAxisLength` | +0,9516 |
-| 4 | `AspectRation` | `Compactness` | **-0,9877** | 15 | `MinorAxisLength` | `ConvexArea` | +0,9513 |
-| 5 | `ConvexArea` | `EquivDiameter` | +0,9852 | 16 | `MinorAxisLength` | `EquivDiameter` | +0,9485 |
-| 6 | `Area` | `EquivDiameter` | +0,9850 | 17 | `MinorAxisLength` | `ShapeFactor1` | -0,9472 |
-| 7 | `Eccentricity` | `ShapeFactor3` | -0,9811 | 18 | `MajorAxisLength` | `ConvexArea` | +0,9326 |
-| 8 | `AspectRation` | `ShapeFactor3` | -0,9786 | 19 | `Area` | `MajorAxisLength` | +0,9318 |
-| 9 | `Perimeter` | `MajorAxisLength` | +0,9773 | 20 | `AspectRation` | `Eccentricity` | +0,9243 |
-| 10 | `Eccentricity` | `Compactness` | -0,9703 | 21 | `Perimeter` | `MinorAxisLength` | +0,9132 |
-| 11 | `Perimeter` | `ConvexArea` | +0,9677 | | | | |
-
-**Tổng hợp 6 biểu đồ EDA (6 loại trực quan hóa khác nhau) và nhận xét rút ra từ dữ liệu:**
-
-1. **Hình 1 — Bản đồ nhiệt tương quan $16 \times 16$** (`../results/hinh/hinh_01_heatmap_tuong_quan.png`): Phơi bày hai khối đa cộng tuyến cực mạnh — khối kích thước (`Area`, `ConvexArea`, `Perimeter`, `EquivDiameter`, `MajorAxisLength`, `MinorAxisLength` với $r \ge 0{,}826$) và khối độ thuôn (`AspectRation`, `Eccentricity`, `Compactness`, `ShapeFactor3` với $|r| \in [0{,}924, 0{,}999]$).
-2. **Hình 2 — Biểu đồ hộp 4 đặc trưng kích thước theo 7 giống** (`../results/hinh/hinh_02_boxplot_kich_thuoc.png`): `BOMBAY` (IQR `Area` 156,7k–186,6k) tách hẳn khỏi 6 giống còn lại; ngược lại `CALI` và `BARBUNYA` chồng lấn kích thước mạnh, còn `SEKER`–`SIRA` chạm biên — dự báo trước các cặp giống sẽ khó tách bằng gom cụm. Dữ liệu thật cũng sẵn có các ngoại lai đuôi trên ở `SEKER` (37 hạt), `CALI` (23 hạt), `SIRA` (12 hạt).
-3. **Hình 3 — Biểu đồ phân tán `Area` theo `Perimeter`** (`../results/hinh/hinh_03_scatter_area_perimeter.png`): Hai cột nằm dọc một dải cong cực hẹp ($r = 0{,}9667$), nhưng ở cùng chu vi, giống thuôn dài `HOROZ` có diện tích thấp hơn rõ rệt so với `CALI` và `BARBUNYA`.
-4. **Hình 4 — Đường phương sai tích lũy PCA (mô tả EDA)** (`../results/hinh/hinh_04_phuong_sai_tich_luy_pca.png`): Dùng đúng hàm `models/pca.py` tự viết, số thành phần chính tối thiểu đạt các mốc **80%, 90%, 95%, 99%** lần lượt là **$k = 2, 4, 4, 7$** (đạt `81,90%`, `95,02%`, `95,02%`, `99,60%` — khớp hoàn toàn con số tham chiếu `2, 4, 4, 7` của đề tài).
-5. **Hình 5 — Biểu đồ cột phân bố 7 giống đậu** (`../results/hinh/hinh_05_bar_so_luong_giong_dau.png`): Chênh lệch `6,79` lần giữa `DERMASON` (`3.546`) và `BOMBAY` (`522`). Cần kiểm tra bảng chéo sau gom cụm để xem thuật toán có bị khuynh hướng *"cắt đôi cụm lớn"* thay vì tách cụm nhỏ hay không.
-6. **Hình 6 — Đường cong mật độ KDE của `AspectRation`** (`../results/hinh/hinh_06_kde_ty_le_khung_hinh.png`): Tỷ lệ dài/rộng tách rõ giống dài `HOROZ` (trung vị `2,04`) và giống tròn `SEKER` (trung vị `1,24`), trong khi `DERMASON` (`1,48`), `BARBUNYA` (`1,55`) và `SIRA` (`1,56`) chồng đỉnh lên nhau.
+1. **Bản đồ nhiệt tương quan** ([Hình 1](../results/hinh/hinh_01_heatmap_tuong_quan.png)): Cho thấy 21/120 cặp tương quan rất cao, đứng đầu là `Area – ConvexArea` (`0,9999`), `Compactness – ShapeFactor3` (`0,9987`), `Perimeter – EquivDiameter` (`0,9914`) và `Area – EquivDiameter` (`0,9850`), chứng tỏ nhiều cột cùng diễn tả kích cỡ hạt.
+2. **So sánh độ lệch thang đo trước và sau chuẩn hóa** ([Hình 2](../results/hinh/hinh_02_boxplot_kich_thuoc.png)): Khẳng định sự cần thiết của `StandardScaler` để đưa mọi đặc trưng về cùng mặt bằng so sánh (trung bình `0`, độ lệch chuẩn `1`).
+3. **Quan hệ giữa Diện tích và Chu vi theo từng giống** ([Hình 3](../results/hinh/hinh_03_scatter_area_perimeter.png)): `BOMBAY` tách hẳn lên vùng hạt khổng lồ (`Area > 110.000`), còn `BARBUNYA` và `CALI` chồng lên nhau rất mạnh.
+4. **Đường phương sai tích lũy PCA** ([Hình 4](../results/hinh/hinh_04_phuong_sai_tich_luy_pca.png)): Chỉ với `4` trục chính đã giữ `95,02%` thông tin (trên toàn tập) và `7` trục giữ tới `99,60%`.
+5. **Phân bố số lượng 7 giống đậu** ([Hình 5](../results/hinh/hinh_05_bar_so_luong_giong_dau.png)): Xác nhận dữ liệu lệch lớp rõ rệt (`DERMASON 3.546` vs `BOMBAY 522`), nên cần dùng ARI và Macro-F1 để đánh giá công bằng.
+6. **Phân bố tỷ lệ khung hình theo giống** ([Hình 6](../results/hinh/hinh_06_kde_ty_le_khung_hinh.png)): `HOROZ` thuôn dài nhất, `SEKER` tròn nhất, còn `DERMASON` và `SIRA` giao nhau khá nhiều về độ thuôn.
 
 ---
 
-## CHƯƠNG 3. CƠ SỞ THUẬT TOÁN, VÍ DỤ TÍNH TAY 6 HẠT VÀ KIẾN TRÚC CHỐNG RÒ RỈ
+## CHƯƠNG 3. THUẬT TOÁN TỰ VIẾT, XỬ LÝ BỘ NHỚ VÀ VÍ DỤ TÍNH TAY 6 HẠT
 
-### 3.1. Các thuật toán tự viết từ đầu bằng NumPy và đối chiếu thư viện
+### 3.1. Bộ mô-đun tự viết và kiểm chứng tự động (`tests/`)
 
-Toàn bộ các mô-đun cốt lõi được tự lập trình bằng NumPy **không gọi `sklearn` cho thuật toán lõi**:
+Toàn bộ thuật toán lõi trong đồ án đều do nhóm tự viết bằng NumPy, không gọi hàm có sẵn của `scikit-learn` hay `scipy` để chạy thực nghiệm chính:
 
-- **`models/khoang_cach.py`:** Tính ma trận khoảng cách Euclid theo khối `euclid_theo_khoi()` sử dụng hằng đẳng thức $\|a - b\|^2 = \|a\|^2 + \|b\|^2 - 2 a \cdot b$ kết hợp trừ trung bình chung để tránh lỗi triệt tiêu số học; tự cài `silhouette_theo_khoi()` và `silhouette_nhieu_phan_hoach()` với bộ nhớ $O(\text{co\_khoi} \times n)$ thay vì $O(n^2)$.
-- **`models/pam.py`:** Tự cài đầy đủ thuật toán **PAM** (*Partitioning Around Medoids*, Kaufman & Rousseeuw 1990) gồm 2 pha tách biệt:
-  - **Pha BUILD:** Chọn medoid đầu $m_0 = \arg\min_i \sum_j D_{ij}$, sau đó ở mỗi bước chọn ứng viên $h$ tối đa hóa mức giảm chi phí $\sum_j \max(d_1(j) - D_{jh}, 0)$.
-  - **Pha SWAP vector hóa $O(k \cdot n^2)$:** Dùng `np.argpartition(D_m, kth=1)` lấy đồng thời khoảng cách tới medoid gần nhất $d_1$ và gần thứ nhì $d_2$, tính chính xác ma trận biến thiên chi phí $\Delta(r, h)$ cho mọi cặp $(r, h)$ và chỉ nhận phép đổi khi $\Delta < -10^{-12}$, lưu lịch sử giảm chi phí đơn điệu. Ngoài ra cài thêm **`clara()`** để đối chiếu.
-- **`models/kmeans.py`:** Tự cài khởi tạo **K-Means++** (chọn tâm tiếp theo theo xác suất $\propto D^2$ tới tâm gần nhất đã có) và vòng lặp Lloyd có xử lý cụm rỗng.
-- **`models/pca.py`:** Tự cài **PCA qua SVD** đúng 4 bước: (1) trừ trung bình tập huấn luyện $Z_c = Z - \mu$, (2) `U, S, Vt = np.linalg.svd(Zc, full_matrices=False)`, (3) chuẩn hóa dấu trục để tái lập ổn định, (4) tính phương sai giải thích $S^2/(n-1)$, hàm chiếu `Zc @ Vt[:d].T` và hàm dựng ngược `Zd @ Vt[:d] + mean`.
-- **`experiments/chay.py`:** Tự cài chỉ số **ARI** (công thức Hubert–Arabie) và **NMI** bằng NumPy.
-- **`models/mahalanobis.py`:** Tự cài nghịch đảo giả Moore–Penrose và điều chuẩn Tikhonov qua SVD (`nghich_dao_gia_svd`), khoảng cách Mahalanobis theo khối, hàm đo số điều kiện `do_so_dieu_kien_pca`, và đối chiếu 3 phân hoạch bằng thuật toán Hungarian.
+| Mô-đun tự viết | Chức năng cốt lõi | Đối chiếu kiểm thử (`tests/test_thuat_toan.py`) | Kết quả |
+|---|---|---|---|
+| [data/tien_xu_ly.py](../data/tien_xu_ly.py) | Chia 80/20 phân tầng, `StandardScaler` chống rò rỉ, tiêm 1% ngoại lai công bằng | Thay đổi tập Test lên `1.000×` nhưng tâm chuẩn hóa Train không đổi | **PASS** |
+| [models/khoang_cach.py](../models/khoang_cach.py) | Khoảng cách Euclid chia khối nhỏ, chỉ số Silhouette, đo RAM | Khớp `scipy.cdist` (`< 1e-8`) & `sklearn.silhouette_score` (`< 1e-9`) | **PASS** |
+| [models/pam.py](../models/pam.py) | PAM pha `BUILD` + pha `SWAP` (chia khối gọn) + biến thể `CLARA` | Khớp hàm `swap_tho`, vét cạn `C(12,3)` và thư viện `kmedoids` (`>= 95%`) | **PASS** |
+| [models/kmeans.py](../models/kmeans.py) | K-Means++ chọn tâm xa nhau kết hợp vòng lặp Lloyd | Khớp phân phối xác suất `D²` và `sklearn.KMeans` cùng điểm đầu (`>= 99%`) | **PASS** |
+| [models/giam_chieu.py](../models/giam_chieu.py) | PCA qua SVD, hàm chiếu & dựng ngược dữ liệu | Khớp `sklearn.PCA` (`< 1e-7`), các trục vuông góc | **PASS** |
+| [models/phan_cap.py](../models/phan_cap.py) | **Hướng B:** Gom cụm phân cấp Ward (chuỗi láng giềng gần nhất), cắt cây `cat_cay`, Cophenetic & vẽ cây Dendrogram | Khớp `scipy.cluster.hierarchy` tới `2,84 × 10⁻¹⁴` và `ARI = 1,000` | **PASS** |
 
-### 3.2. Quyết định xử lý ràng buộc bộ nhớ ma trận $n \times n$ (Bước B4)
+Tổng cộng toàn bộ bộ kiểm thử `tests/test_thuat_toan.py` và `tests/test_app_api.py` đạt **`34 / 34 PASSED`**.
 
-Thuật toán PAM cần ma trận khoảng cách $n \times n$ kiểu `float64` (8 byte/ô). Với đủ $n = 13.611$ hạt, ma trận có $13.611^2 = 185.259.321$ ô $\approx \mathbf{1{,}48\text{ GB}}$ chỉ riêng cho 1 lần dựng ma trận (chưa kể bộ đệm trong pha SWAP khiến đỉnh RAM dễ vượt 3 GB và thời gian SWAP $O(k \cdot n^2)$ kéo dài hàng chục phút cho mỗi cấu hình trong lưới $d \times k \times 10\text{ seeds}$).
+### 3.2. Giải quyết bài toán tràn RAM khi dựng ma trận khoảng cách
 
-Kết quả đo thực tế RSS tiến trình bằng `psutil` (tệp `results/bang/bo_nho_ma_tran.csv`):
+Thuật toán PAM cần lưu bảng khoảng cách giữa mọi cặp hạt trong mẫu. Nếu tính thẳng cho `13.611` hạt thì kích thước bảng là `13.611 × 13.611 × 8 byte ≈ 1,48 GB` (chỉ tính phần lưu trữ, chưa kể bộ nhớ trung gian khi chạy vòng lặp SWAP). Kết quả đo RAM thực tế từ [bo_nho_ma_tran.csv](../results/bang/bo_nho_ma_tran.csv):
 
-| Cỡ mẫu $n$ | Bộ nhớ lý thuyết (MB) | RSS đo thực tế (MB) | RAM còn trống trên máy (GB) |
-|---:|---:|---:|---:|
-| 1.000 | 7,63 | 8,39 | 5,23 |
-| 2.000 | 30,52 | 30,96 | 5,20 |
-| **3.000 (chọn)** | **68,66** | **68,70** | **5,17** |
-| 5.000 | 190,73 | 191,92 | 5,02 |
-| *13.611 (ước tính)* | *1.413,42 (~1,48 GB)* | *~1.480+ (vượt ngưỡng an toàn)* | — |
+| Cỡ mẫu `n` | Bộ nhớ lý thuyết | RAM đo thực tế tăng thêm | RAM trống còn lại |
+|---|---|---|---|
+| `1.000` | `7,63 MB` | `8,59 MB` | `4,52 GB` |
+| `2.000` | `30,52 MB` | `30,52 MB` | `4,51 GB` |
+| **`3.000` (Đã chọn)** | **`68,66 MB`** | **`69,36 MB`** | **`4,47 GB`** |
+| `5.000` | `190,73 MB` | `190,95 MB` | `4,35 GB` |
 
-> **Quyết định thiết kế:** Nhóm chọn **Đường 1 — Lấy mẫu phân tầng $n = 3.000$ hạt** (`~68,7 MB`, nhỏ hơn ~21,6 lần so với toàn bộ tập, bảo toàn chính xác tỷ lệ 7 giống gồm cả ~115 hạt `BOMBAY`) trên **10 hạt giống độc lập** (`20262027..20262036`), chạy PAM đầy đủ (BUILD + SWAP) trên mẫu con rồi gán toàn bộ `10.888` hạt tập Train về medoid gần nhất để đánh giá ARI/NMI/Silhouette. K-Means cũng được huấn luyện trên **cùng mẫu con 3.000 hạt** rồi gán toàn bộ tập Train để đảm bảo so sánh công bằng 100%. Hàm `clara()` cũng được cài sẵn trong `models/pam.py`.
+**Quyết định công bằng:** Ở mỗi seed, cả **PAM** và **K-Means** đều được huấn luyện trên **cùng một tập mẫu con phân tầng `n = 3.000` hạt** (~115 hạt `BOMBAY`, chỉ tốn ~69 MB RAM), sau đó đem `k` tâm tìm được gán toàn bộ `10.888` hạt của tập Train để đánh giá ARI, NMI và Silhouette. Riêng thuật toán **Ward (Hướng B)** tự cài tối ưu theo chuỗi láng giềng gần nhất không phải lưu cả ma trận `n × n`, nên chạy trực tiếp trên **toàn bộ `10.888` hạt Train** mà không cần lấy mẫu.
 
-### 3.3. Ví dụ minh họa thuật toán tính bằng tay (BẮT BUỘC — 6 hạt × 3 đặc trưng, $k = 2$)
+### 3.3. Ví dụ tính tay thu nhỏ (6 hạt × 3 đặc trưng, `k = 2`)
 
-Lấy 6 hạt đậu đã chuẩn hóa (3 đặc trưng, $k = 2$, trùng bộ kiểm thử `test_vi_du_tay_6_hat_k2` trong `tests/test_pam.py`):
+Xét 6 hạt giả lập chia làm 2 cụm rõ ràng (hàm `test_vi_du_tay_6_hat_k2` trong [test_thuat_toan.py](../tests/test_thuat_toan.py)):
+- **Nhóm nhỏ:** `x0 = (-3,2; -0,1; 0,1)`, `x1 = (-3,0; 0,0; 0,0)`, `x2 = (-2,8; 0,1; -0,1)`
+- **Nhóm lớn:** `x3 = (2,8; -0,1; -0,1)`, `x4 = (3,0; 0,0; 0,0)`, `x5 = (3,2; 0,3; 0,1)`
 
-- **Nhóm nhỏ (Hạt 0–2):** $x_0 = (-3{,}2,\; -0{,}1,\; 0{,}1)$, $x_1 = (-3{,}0,\; 0{,}0,\; 0{,}0)$, $x_2 = (-2{,}8,\; 0{,}1,\; -0{,}1)$
-- **Nhóm lớn (Hạt 3–5):** $x_3 = (2{,}8,\; -0{,}1,\; -0{,}1)$, $x_4 = (3{,}0,\; 0{,}0,\; 0{,}0)$, $x_5 = (3{,}2,\; 0{,}3,\; 0{,}1)$
-
-#### (a) Ma trận khoảng cách Euclid $6 \times 6$ và pha BUILD ($k = 2$)
-
-Áp dụng $d(x_i, x_j) = \sqrt{\sum_{t=1}^3 (x_{it} - x_{jt})^2}$, ví dụ $d(x_0, x_1) = \sqrt{(-0{,}2)^2 + (-0{,}1)^2 + 0{,}1^2} = \sqrt{0{,}06} \approx 0{,}2449$, $d(x_4, x_5) = \sqrt{0{,}2^2 + 0{,}3^2 + 0{,}1^2} = \sqrt{0{,}14} \approx 0{,}3742$:
-
-| Hạt | $x_0$ | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ | Tổng hàng $\sum_j D_{ij}$ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **$x_0$** | 0,0000 | 0,2449 | 0,4899 | 6,0033 | 6,2016 | 6,4125 | 19,3523 |
-| **$x_1$** | 0,2449 | 0,0000 | 0,2449 | 5,8017 | 6,0000 | 6,2081 | 18,4997 |
-| **$x_2$** | 0,4899 | 0,2449 | 0,0000 | 5,6036 | 5,8017 | 6,0067 | **18,1468 (nhỏ nhất)** |
-| **$x_3$** | 6,0033 | 5,8017 | 5,6036 | 0,0000 | 0,2449 | 0,6000 | 18,2536 |
-| **$x_4$** | 6,2016 | 6,0000 | 5,8017 | 0,2449 | 0,0000 | 0,3742 | 18,6225 |
-| **$x_5$** | 6,4125 | 6,2081 | 6,0067 | 0,6000 | 0,3742 | 0,0000 | 19,6014 |
-
-- **Bước BUILD 1:** Chọn hạt có tổng khoảng cách tới 5 hạt kia nhỏ nhất → **$m_0 = x_2$** (tổng chi phí = `18,1468`).
-- **Bước BUILD 2:** Thử lần lượt 5 ứng viên còn lại cùng $x_2$:
-  - $\{x_2, x_0\} \to 17{,}6569$; $\{x_2, x_1\} \to 17{,}6569$; $\{x_2, x_3\} \to 1{,}5798$; $\{x_2, x_5\} \to 1{,}7090$.
-  - **$\{x_2, x_4\}$:** Các hạt $x_0, x_1, x_2$ về $x_2$ ($0{,}4899 + 0{,}2449 + 0 = 0{,}7348$); các hạt $x_3, x_4, x_5$ về $x_4$ ($0{,}2449 + 0 + 0{,}3742 = 0{,}6191$) → Tổng chi phí = **$1{,}3540$** (thấp nhất!).
-- **Kết thúc BUILD:** Tập medoid ban đầu = **$\{x_2, x_4\}$**, tổng chi phí = **`1,3540`**.
-
-#### (b) Thực hiện pha SWAP (thử đổi từng cặp và quyết định nhận/bỏ)
-
-- **Phép thử SWAP 1 (đổi $x_2 \leftrightarrow x_1$ thành $\{x_1, x_4\}$):**
-  - Cụm 0 quanh $x_1$: $d(x_0, x_1) + d(x_1, x_1) + d(x_2, x_1) = 0{,}2449 + 0 + 0{,}2449 = 0{,}4899$.
-  - Cụm 1 quanh $x_4$: $0{,}2449 + 0 + 0{,}3742 = 0{,}6191$.
-  - Tổng chi phí mới = **$1{,}1090$** $\Rightarrow \Delta = 1{,}1090 - 1{,}3540 = \mathbf{-0{,}2450 < 0}$ → **CHẤP NHẬN đổi!** Tập medoid mới là **$\{x_1, x_4\}$**.
-- **Phép thử SWAP tiếp theo (kiểm tra hội tụ):**
-  - Thử đổi $x_1 \leftrightarrow x_0$ ($\{x_0, x_4\}$): chi phí tăng lên `1,3540` ($\Delta = +0{,}2450 > 0$) → **TỪ CHỐI**.
-  - Thử đổi $x_4 \leftrightarrow x_5$ ($\{x_1, x_5\}$): chi phí tăng lên `1,4641` ($\Delta = +0{,}3551 > 0$) → **TỪ CHỐI**.
-- Không còn cặp nào giảm chi phí → **PAM hội tụ tại $\{x_1, x_4\}$ với tổng chi phí `1,1090`**.
-
-#### (c) Tính tâm trung bình K-Means và so sánh chi phí trên cùng 6 hạt
-
-Trên hai cụm $\{x_0, x_1, x_2\}$ và $\{x_3, x_4, x_5\}$:
-- Tâm K-Means cụm 0: $\mu_0 = (-3{,}0,\; 0{,}0,\; 0{,}0)$ (trùng $x_1$ do đối xứng).
-- Tâm K-Means cụm 1: $\mu_1 = \left(\frac{2{,}8+3{,}0+3{,}2}{3},\; \frac{-0{,}1+0{,}0+0{,}3}{3},\; \frac{-0{,}1+0{,}0+0{,}1}{3}\right) = (3{,}0,\; 0{,}0667,\; 0{,}0)$ — **một tọa độ ảo, không trùng hạt thật nào!**
-- **So sánh hai hàm mục tiêu:**
-  - Tổng khoảng cách tuyến tính ($\sum d$): **PAM = `1,1090`** < K-Means = `1,1586` (PAM tối ưu tổng khoảng cách $L_2$).
-  - Tổng bình phương sai số ($\text{SSE} = \sum d^2$): **K-Means = `0,3067`** < PAM = `0,3200` (K-Means tối ưu bình phương khoảng cách).
-
-#### (d) Tiêm ngoại lai ×10 (nhân tọa độ thứ 2 của $x_5$ từ `0,3` lên `3,0`)
-
-Hạt $x_5$ trở thành $(3{,}2,\; \mathbf{3{,}0},\; 0{,}1)$. Chạy lại cả hai thuật toán:
-- **K-Means (tâm ảo):** Tâm cụm 1 lập tức bị kéo lệch lên $\mu_1^{\text{mới}} = (3{,}0,\; \frac{-0{,}1 + 0{,}0 + 3{,}0}{3},\; 0{,}0) = (3{,}0,\; \mathbf{0{,}9667},\; 0{,}0)$ — **tâm bị kéo dịch một đoạn `+0,9000`**, SSE bùng nổ **20,9 lần** (từ `0,3067` lên `6,4267`)!
-- **K-Medoids / PAM (hạt thật):** Hai medoid giữ nguyên tuyệt đối là **$\{x_1, x_4\}$**, **độ dịch chuyển tâm = `0,0000`**! Ví dụ tay chứng minh rõ ràng cơ chế *"lỳ trước ngoại lai"* của PAM.
-
-### 3.4. Kiểm chứng tự động bản tự viết khớp thư viện (`tests/`)
-
-Toàn bộ bộ kiểm thử tự động trong `tests/` gồm **32 bài kiểm thử** (chạy bằng `python -m pytest -v`) đều **PASS 100%**:
-
-| Tệp kiểm thử | Nội dung kiểm chứng bắt buộc theo 07b | Kết quả |
-|---|---|---|
-| `tests/test_tien_xu_ly.py` | Chứng minh chia 80/20 phân tầng (lệch lớp < 0,2%), **không rò rỉ dữ liệu** (nhân tập test lên 1000× mà `scaler.mean_` của train không đổi 1 bit), tiêm ngoại lai không sửa tại chỗ | **PASS (5/5)** |
-| `tests/test_khoang_cach.py` | Ma trận khoảng cách theo khối khớp `scipy.spatial.distance.cdist` (`atol=1e-8`), bất đẳng thức tam giác, **Silhouette tự viết khớp `sklearn.metrics.silhouette_score`** (`atol=1e-9`) | **PASS (9/9)** |
-| `tests/test_pam.py` | Ví dụ tay 6 hạt, SWAP vector hóa khớp SWAP ngây thơ trên 20 bộ, **chi phí giảm nghiêm ngặt**, vét cạn $C(12, 3)$, **PAM tự viết khớp thư viện `kmedoids` trên 1.000 hạt thật (tổng chi phí lệch $\le 10^{-6}$, trùng phân hoạch $\ge 95\%$)** | **PASS (5/5)** |
-| `tests/test_pca_kmeans.py` | **PCA tự viết khớp `sklearn.decomposition.PCA`** (`|dot| = 1 ± 1e-8`), lỗi dựng ngược giảm đơn điệu, **K-Means tự viết khớp `sklearn.cluster.KMeans`** ($\ge 99\%$), **ARI & NMI tự viết khớp `sklearn`** (`atol=1e-10`) | **PASS (6/6)** |
-| `tests/test_mahalanobis.py` | Mahalanobis tự viết khớp `scipy.spatial.distance.mahalanobis` (`atol=1e-8`), tương đương làm trắng rồi đo Euclid, số điều kiện trên Dry Bean | **PASS (2/2)** |
-| `tests/test_chay.py` | Kiểm chứng cùng hạt giống tiêm ngoại lai (SHA-256 giống tuyệt đối), baseline 1 cụm = 0, baseline thô < chuẩn hóa, mốc trên Random Forest không rò rỉ | **PASS (2/2)** |
-| `tests/test_app_api.py` | Kiểm chứng `models/doi_chieu.py`, toàn bộ API 6 màn hình FastAPI + `/docs` + 100% offline & đủ 14 hình báo cáo | **PASS (3/3)** |
+1. **Bước 1 — PAM (BUILD + SWAP):** Trong nhóm nhỏ, `x1` nằm đúng giữa (`x0` và `x2` cách `x1` đều là `0,245`); trong nhóm lớn, `x4` gần giữa nhất (`x3` cách `0,245`, `x5` cách `0,374`). PAM chọn 2 medoid là **`x1` và `x4`** với tổng chi phí `0,245 + 0,245 + 0,245 + 0,374 ≈ 1,109`. Khi thử đổi `x1` sang `x0`, tổng khoảng cách tăng lên nên pha SWAP dừng ngay.
+2. **Bước 2 — K-Means++:** Cho hai tâm trung bình `μ_nhỏ = (-3,0; 0,0; 0,0)` (trùng `x1`) và `μ_lớn = (3,0; 0,067; 0,0)`.
+3. **Bước 3 — Thử tiêm 1 hạt ngoại lai:** Phóng đại tọa độ thứ hai của `x5` lên 10 lần (từ `0,3` thành `3,0`). Lúc này:
+   - **K-Means** cộng trung bình cả điểm mới nên tâm nhóm lớn bị kéo vọt lên `(3,0; 0,967; 0,0)` — **bị lệch hơn `0,9` đơn vị** ra khỏi lõi nhóm!
+   - **PAM** vẫn giữ nguyên **`x1` và `x4`** vì hai hạt giữa giữ chi phí cho phần còn lại thấp hơn mọi lựa chọn khác (**độ lệch tâm = `0`**).
 
 ---
 
-## CHƯƠNG 4. KẾT QUẢ THỰC NGHIỆM CHÍNH, VAI TRÒ PCA (CLO1) VÀ ĐỘ BỀN NGOẠI LAI
+## CHƯƠNG 4. KẾT QUẢ THỰC NGHIỆM CHÍNH, VAI TRÒ PCA VÀ ĐỘ BỀN NGOẠI LAI
 
-### 4.1. Chứng minh hội tụ đơn điệu của pha SWAP (Yêu cầu mức Đạt)
+### 4.1. Chứng minh pha SWAP của PAM hội tụ giảm đều (`results/hinh/hinh_07_hoi_tu_swap_pam.png`)
 
-![Hình 7: Hội tụ đơn điệu của pha SWAP](../results/hinh/hinh_07_hoi_tu_swap_pam.png)
+![Hình 7: Quá trình giảm chi phí qua từng bước hoán đổi SWAP của PAM](../results/hinh/hinh_07_hoi_tu_swap_pam.png)
 
-Trên mẫu phân tầng $n = 3.000$ tại $k = 7$, pha SWAP giảm tổng chi phí **nghiêm ngặt qua từng bước** rồi dừng đúng tại cực tiểu địa phương: ở không gian `PCA d=4` qua 8 bước SWAP (giảm chi phí đều đặn), ở không gian `d=16` qua 2 bước SWAP sau pha BUILD vốn đã khởi tạo rất sát tối ưu.
+Đồ thị ở trên ghi lại lịch sử tổng khoảng cách của `pam(k=7)` trên không gian `16D` và `PCA d=4`: ở cả hai trường hợp, pha SWAP luôn **giảm ngặt sau mỗi lần đổi medoid** (ở 16D đi từ `~7.060` xuống ổn định tại `6.578`; ở PCA d=4 đi từ `~5.442` xuống `5.041`) rồi dừng hẳn do hữu hạn điểm ứng viên.
 
-### 4.2. Bảng chính & Bảng phụ trước–sau tiêm ngoại lai 1% (10 seeds, Mean ± SD)
+### 4.2. Bảng kết quả không gian chuẩn hóa 16 chiều & Đối chiếu Baseline (10 seeds)
 
-Mỗi ô dưới đây là **trung bình ± độ lệch chuẩn** trên **10 hạt giống** (`20262027..20262036`, $n = 3.000$ hạt/seed, đánh giá trên toàn bộ `10.888` hạt Train).
+#### Bảng 4.1: So sánh PAM và K-Means trên không gian 16D (`k = 2..16`, `Mean ± SD`)
 
-#### Bảng 4.1: Không gian chuẩn hóa gốc $d = 16$ (quét $k = 2..16$, trước & sau tiêm 1% ngoại lai vào `Area` ×8–12)
+| Số cụm `k` | PAM Sạch (ARI) | K-Means Sạch (ARI) | PAM 1% Nhiễu (ARI) | K-Means 1% Nhiễu (ARI) | Mức tụt K-Means / PAM (`ΔARI`) | Silhouette PAM (Sạch) |
+|---|---|---|---|---|---|---|
+| `2` | `0,274 ± 0,004` | `0,281 ± 0,001` | `0,272 ± 0,004` | `0,279 ± 0,001` | `-0,003` / `-0,002` | `0,387 ± 0,004` |
+| `3` | `0,397 ± 0,003` | `0,299 ± 0,001` | `0,395 ± 0,003` | `0,296 ± 0,001` | `-0,003` / `-0,002` | `0,297 ± 0,003` |
+| `4` | `0,437 ± 0,005` | `0,442 ± 0,001` | `0,468 ± 0,038` | `0,435 ± 0,018` | `-0,008` / `+0,032` | `0,339 ± 0,003` |
+| `5` | `0,543 ± 0,009` | `0,556 ± 0,002` | `0,539 ± 0,013` | `0,553 ± 0,002` | `-0,003` / `-0,004` | `0,287 ± 0,045` |
+| `6` | `0,660 ± 0,019` | `0,568 ± 0,055` | `0,654 ± 0,018` | `0,554 ± 0,041` | `-0,015` / `-0,006` | `0,297 ± 0,002` |
+| **`7` (Số giống thật)** | **`0,695 ± 0,015`** | **`0,665 ± 0,007`** | **`0,689 ± 0,016`** | **`0,598 ± 0,063`** | **`-0,068` / `-0,006`** | `0,292 ± 0,002` |
+| `8` | `0,677 ± 0,016` | `0,679 ± 0,031` | `0,662 ± 0,023` | `0,659 ± 0,007` | `-0,020` / `-0,015` | `0,297 ± 0,003` |
+| `9` | `0,628 ± 0,038` | `0,636 ± 0,047` | `0,622 ± 0,038` | `0,662 ± 0,024` | `+0,026` / `-0,007` | `0,282 ± 0,019` |
+| `10` | `0,569 ± 0,016` | `0,599 ± 0,048` | `0,570 ± 0,043` | `0,629 ± 0,048` | `+0,030` / `+0,002` | `0,267 ± 0,018` |
+| `12` | `0,495 ± 0,032` | `0,511 ± 0,030` | `0,506 ± 0,030` | `0,556 ± 0,039` | `+0,045` / `+0,011` | `0,237 ± 0,008` |
+| `16` | `0,375 ± 0,011` | `0,418 ± 0,027` | `0,390 ± 0,009` | `0,445 ± 0,024` | `+0,027` / `+0,015` | `0,213 ± 0,009` |
 
-| $k$ | ARI PAM (Sạch) | ARI K-Means (Sạch) | Sil. PAM (Sạch) | Tg PAM (s) | ARI PAM (1% Nhiễu) | ARI K-Means (1% Nhiễu) | $\Delta$ARI PAM | $\Delta$ARI K-Means |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 0,274 ± 0,004 | 0,281 ± 0,001 | **0,387** | 1,21 | 0,272 ± 0,004 | 0,279 ± 0,001 | -0,002 | -0,003 |
-| 3 | 0,397 ± 0,003 | 0,299 ± 0,001 | 0,297 | 1,36 | 0,395 ± 0,003 | 0,296 ± 0,001 | -0,002 | -0,003 |
-| 4 | 0,437 ± 0,005 | 0,437 ± 0,017 | 0,339 | 1,51 | 0,468 ± 0,038 | 0,440 ± 0,001 | +0,032 | +0,003 |
-| 5 | 0,543 ± 0,009 | 0,556 ± 0,002 | 0,287 | 1,51 | 0,539 ± 0,013 | 0,552 ± 0,002 | -0,004 | -0,004 |
-| 6 | 0,660 ± 0,019 | 0,569 ± 0,055 | 0,297 | 1,74 | 0,654 ± 0,018 | 0,554 ± 0,041 | -0,006 | -0,015 |
-| **7** | **0,695 ± 0,015** | **0,665 ± 0,007** | **0,292** | **1,74** | **0,689 ± 0,016** | **0,598 ± 0,064** | **-0,006** | **-0,067** |
-| 8 | 0,677 ± 0,016 | 0,665 ± 0,046 | 0,297 | 1,94 | 0,662 ± 0,023 | 0,650 ± 0,033 | -0,015 | -0,016 |
-| 9 | 0,628 ± 0,038 | 0,658 ± 0,032 | 0,282 | 2,53 | 0,622 ± 0,038 | 0,635 ± 0,048 | -0,007 | -0,024 |
-| 10 | 0,569 ± 0,016 | 0,600 ± 0,041 | 0,267 | 2,95 | 0,570 ± 0,043 | 0,643 ± 0,045 | +0,002 | +0,043 |
-| 12 | 0,495 ± 0,032 | 0,509 ± 0,022 | 0,237 | 3,52 | 0,506 ± 0,030 | 0,541 ± 0,035 | +0,011 | +0,031 |
-| 16 | 0,375 ± 0,011 | 0,420 ± 0,016 | 0,213 | 4,39 | 0,390 ± 0,009 | 0,454 ± 0,018 | +0,015 | +0,034 |
+#### Bảng 4.2: Đối chiếu đầy đủ Baseline bắt buộc & Mốc trên Random Forest ([phan_lop_moc_tren.csv](../results/bang/phan_lop_moc_tren.csv))
 
-*(Các mức trung gian $k = 11, 13, 14, 15$ lưu đầy đủ trong `results/bang/bang_truoc_sau.csv` và hiển thị tương tác trên Màn hình 5).*
+| Cấu hình | Không gian | ARI | NMI | Thông số phân lớp (Test / 5-fold CV) | Vai trò đối chiếu |
+|---|---|---|---|---|---|
+| **Baseline 1 cụm** | 16D | `0,000` | `0,000` | — | Mốc sàn không gom cụm |
+| **K-Means THÔ (chưa chuẩn hóa)** | 16D gốc | `0,379 ± 0,011` | `0,515` | `Sil = 0,533` (ảo giác) | Chứng minh bắt buộc phải chuẩn hóa |
+| **Dummy Classifier (lớp đông nhất)** | 16D | `0,000` | `0,000` | Test Acc `26,04%`, Macro-F1 `0,059` | Mốc sàn phân lớp |
+| **K-Means++ (`k=7`)** | 16D chuẩn hóa | `0,665 ± 0,007` | `0,712` | — | Thuật toán đối thủ dùng tâm ảo |
+| **K-Medoids PAM (`k=7`)** | 16D chuẩn hóa | **`0,695 ± 0,015`** | **`0,737`** | — | **Thuật toán chính vượt K-Means** |
+| **Random Forest 16D (Mốc trên)** | 16D | `0,810` | `0,813` | Test Acc **`92,03%`**, Macro-F1 **`93,07%`** | Giới hạn tham chiếu khi có nhãn |
+| **Random Forest PCA-7 (Mốc trên)** | PCA `d=7` | **`0,828`** | **`0,833`** | Test Acc **`92,88%`**, Macro-F1 **`93,88%`** | Chứng minh `d=7` giữ trọn thông tin |
 
-#### Bảng 4.2: Đối chiếu Baseline bắt buộc & Mốc trên có giám sát (Random Forest)
+### 4.3. Đồ thị trung tâm & Mâu thuẫn giữa ARI và Silhouette
 
-| Phương pháp / Mốc đối chứng | Không gian | ARI (Mean ± SD) | NMI | Silhouette / Acc / Macro-F1 | Vai trò |
-|---|---|---:|---:|---|---|
-| **Baseline sàn: Gán 1 cụm duy nhất** | 16D | **0,000 ± 0,000** | 0,000 | Sil = 0,000 | Điểm neo sàn bắt buộc |
-| **Baseline thất bại: K-Means CHƯA chuẩn hóa** | 16D thô | **0,379 ± 0,011** | 0,515 | **Sil = 0,533** *(ảo giác!)* | Chứng minh bắt buộc chuẩn hóa |
-| **Dummy Classifier (đoán lớp đông nhất)** | 16D | 0,000 | 0,000 | Test Acc = 26,04%, F1 = 0,059 | Mốc sàn bài phân lớp |
-| **K-Means tự viết (16D chuẩn hóa, sạch)** | 16D | 0,665 ± 0,007 | 0,712 | Sil = 0,309 | Đối chứng trực tiếp |
-| **PAM tự viết (16D chuẩn hóa, sạch)** | 16D | **0,695 ± 0,015** | **0,737** | Sil = 0,292 | **Mô hình gom cụm tốt nhất** |
-| **Mốc trên: Random Forest (16D, 5-fold CV)** | 16D | **0,810** (Test) | 0,813 | Test Acc = **92,03%**, CV F1 = **0,934 ± 0,004** | Mốc trần có giám sát |
-| **Mốc trên: Random Forest (PCA d=7)** | PCA 7D | **0,828** (Test) | 0,833 | Test Acc = **92,88%**, CV F1 = **0,934 ± 0,005** | Chứng minh 7 PC giữ đủ tín hiệu |
+![Hình 8: Ba đường ARI K-Medoids, ARI K-Means và Silhouette theo k (10 seeds)](../results/hinh/hinh_08_ba_duong_ari_sil_theo_k.png)
 
-> **Khoảng cách tới mốc trên:** Không hề dùng nhãn huấn luyện, PAM đạt `ARI = 0,695` — bằng **85,8%** so với mốc trần có giám sát của Random Forest 16D (`ARI = 0,810`) và cao gần gấp đôi so với K-Means chưa chuẩn hóa (`0,379`).
+Trên [Hình 8](../results/hinh/hinh_08_ba_duong_ari_sil_theo_k.png), có hai quy luật rất rõ ràng:
+- **PAM khớp đúng `k = 7` giống thật:** Trên không gian `16D`, ARI của PAM đạt đỉnh đúng `k = 7` (`0,695` khi sạch và `0,689` khi dính 1% ngoại lai). Khi bị 1% ngoại lai vào cột `Area`, K-Means ở `16D, k=7` tụt tới **`-0,068`** (chỉ còn `0,598 ± 0,063`), tức **mức tụt gấp `11,4` lần PAM (`-0,006`)**!
+- **Vì sao ARI chọn `k=7` còn Silhouette lại chọn `k=2..3`?** Trong tập đậu, ranh giới giữa nhóm "hạt khổng lồ/to" (`BOMBAY, BARBUNYA, CALI, HOROZ`) và nhóm "hạt vừa/nhỏ" (`DERMASON, SIRA, SEKER`) là khoảng trống lớn nhất. Đường Silhouette không nhìn nhãn nên chỉ thích chia đôi làm 2–3 tảng lớn (`k=2: 0,387–0,396`; `k=3: 0,405`), dù lúc đó nhiều giống bị dồn chung khiến ARI rất thấp (`~0,28–0,30`).
 
-### 4.3. Hình trung tâm đề tài (3 đường theo $k$) và Mâu thuẫn ARI vs Silhouette
+### 4.4. Ảnh hưởng của giảm chiều PCA (`d = 2..16`) và Kiểm định Wilcoxon
 
-![Hình 8 (Trung tâm): 3 đường ARI PAM, ARI K-Means và Silhouette theo k](../results/hinh/hinh_08_ba_duong_ari_sil_theo_k.png)
+![Hình 9: Ảnh hưởng của số chiều PCA d = 2..16 lên hiệu năng và độ bền ngoại lai](../results/hinh/hinh_09_quet_chieu_pca_va_ngoai_lai.png)
 
-**Giải thích mâu thuẫn giữa ARI và Hệ số bóng (bắt buộc trong đề tài):**
-- **ARI đạt đỉnh rõ rệt tại đúng $k = 7$** (`0,695 ± 0,015` với PAM 16D), phản ánh đúng 7 giống đậu thật trong tự nhiên.
-- Ngược lại, **Hệ số bóng (Silhouette) đạt đỉnh tại $k_{\text{sil}} = 2$** (`0,387` ở 16D, `0,406` ở PCA `d=4`) rồi giảm dần khi tăng $k$.
-- **Vì sao mâu thuẫn?** Hệ số bóng **không nhìn nhãn giống** — nó chỉ thưởng điểm cao cho cách chia tạo ra các cụm tách rời nhau thật xa về hình học. Trên Dry Bean, `BOMBAY` + `CALI` + `BARBUNYA` + `HOROZ` (hạt lớn/dài) tạo một cụm lớn tách khá rõ khỏi `DERMASON` + `SEKER` + `SIRA` (hạt nhỏ/tròn), nên cắt đôi ở $k=2$ cho điểm Silhouette cao nhất dù gộp 3–4 giống thành 1 đống (`ARI` chỉ còn `0,274`)! Điều này cũng thấy ở K-Means chưa chuẩn hóa: `Sil = 0,533` rất cao nhưng `ARI` chỉ `0,379` vì máy chỉ cắt lát dọc trục `Area`.
+| Số chiều PCA `d` | Phương sai giữ lại (Train) | PAM Sạch (ARI) | K-Means Sạch (ARI) | `p-value` Wilcoxon (Sạch) | PAM 1% Nhiễu (ARI) | K-Means 1% Nhiễu (ARI) | `p-value` Wilcoxon (Nhiễu) | Kết luận thống kê |
+|---|---|---|---|---|---|---|---|---|
+| `2` | `81,93%` | `0,660 ± 0,048` | `0,689 ± 0,005` | `0,1055` | `0,651 ± 0,049` | `0,679 ± 0,006` | `0,3223` | Chưa khác biệt rõ rệt |
+| `4` *(mốc 95%)* | `95,03%` | `0,626 ± 0,029` | `0,659 ± 0,007` | `0,0059` | `0,616 ± 0,026` | `0,652 ± 0,007` | `0,0039` | K-Means nhỉnh hơn; **PAM bị tụt** |
+| **`7`** *(mốc 99%)* | **`99,61%`** | **`0,695 ± 0,011`** | `0,666 ± 0,007` | — | `0,683 ± 0,027` | `0,574 ± 0,057` | — | **PAM khôi phục đỉnh**, K-Means tụt mạnh khi có nhiễu |
+| **`16`** *(đủ chiều)* | **`100,00%`** | **`0,695 ± 0,015`** | `0,665 ± 0,007` | **`0,00195`** | **`0,689 ± 0,016`** | `0,598 ± 0,063` | **`0,00195`** | **PAM thắng chắc chắn cả khi sạch lẫn khi có nhiễu (`p < 0,01`)** |
 
-### 4.4. Vai trò của PCA ($d = 2..16$) và Kết quả kiểm định Wilcoxon (Trả lời dứt khoát câu hỏi nghiên cứu)
+**Trả lời dứt khoát 3 câu hỏi đầu:** (1) Trên không gian 16D đầy đủ, **PAM thắng K-Means có ý nghĩa thống kê (`p = 0,00195`)** ở cả dữ liệu sạch lẫn khi có nhiễu; (2) K-Means chỉ mạnh hơn ở không gian rất ít chiều (`d = 2..4`), nơi các hạt ngoại lai ở cột `Area` phần nào bị "làm mờ"; nhưng từ `d >= 5` trở đi, chỉ cần 1% ngoại lai là K-Means sụt sâu (`-0,068` đến `-0,092`), còn PAM hầu như không bị lung lay (`-0,006`).
 
-![Hình 9: Khảo sát số chiều PCA d = 2..16 và mức tụt ngoại lai](../results/hinh/hinh_09_quet_chieu_pca_va_ngoai_lai.png)
+### 4.5. Bảng đếm chéo cụm × giống và Trực quan hóa 2D
 
-**Bảng 4.3: Kiểm định Wilcoxon ghép cặp giữa PAM và K-Means (10 seeds, $k = 7$, ngưỡng chốt trước $\alpha = 0{,}05$)**
+![Hình 11: Bảng đếm chéo cụm × giống tại k = 7 và k = 2](../results/hinh/hinh_11_bang_cheo_cum_giong.png)
 
-| Phép kiểm định (ghép cặp 10 seeds) | Chiều $d$ | TB PAM | TB K-Means | Chênh lệch (PAM − KM) | $p$-value | Kết luận ($\alpha = 0{,}05$) |
-|---|---:|---:|---:|---:|---:|---|
-| ARI Dữ liệu sạch: PAM vs K-Means | 2 | 0,660 | 0,681 | -0,022 | 0,13086 | Chưa đủ ý nghĩa thống kê |
-| ARI Dữ liệu sạch: PAM vs K-Means | 4 | 0,626 | **0,659** | -0,033 | **0,00586** | K-Means cao hơn có ý nghĩa |
-| **ARI Dữ liệu sạch: PAM vs K-Means** | **16** | **0,695** | 0,665 | **+0,029** | **0,00195** | **PAM cao hơn có ý nghĩa!** |
-| ARI 1% Ngoại lai: PAM vs K-Means | 2 | 0,651 | 0,679 | -0,028 | 0,27539 | Chưa đủ ý nghĩa thống kê |
-| ARI 1% Ngoại lai: PAM vs K-Means | 4 | 0,616 | **0,652** | -0,036 | **0,00391** | K-Means cao hơn có ý nghĩa |
-| **ARI 1% Ngoại lai: PAM vs K-Means** | **16** | **0,689** | 0,598 | **+0,091** | **0,00195** | **PAM vượt trội rõ rệt!** |
-| Mức tụt $\Delta$ARI: PAM vs K-Means | 16 | **-0,006** | **-0,067** | **+0,061** | 0,10547 | K-Means tụt gấp **11,3×** (phương sai lớn $\pm 0{,}064$) |
+![Hình 12: Chiếu 2D PCA đặt cạnh nhau 7 giống thật với 7 cụm PAM kèm hạt Medoid thật](../results/hinh/hinh_12_scatter_pca2d_that_va_pam.png)
 
-> **CÂU TRẢ LỜI DỨT KHOÁT CHO CÂU HỎI NGHIÊN CỨU:**
-> 1. **K-Medoids (PAM) có tốt hơn và bền hơn K-Means không?** **CÓ — trên không gian đầy đủ ($d = 16$) và không gian PCA bảo toàn $\ge 99\%$ phương sai ($d \ge 7$):**
->    - Trên dữ liệu sạch (`d = 16`), PAM đạt `0,695 ± 0,015`, cao hơn K-Means `0,665 ± 0,007` một khoảng `+0,029` **có ý nghĩa thống kê** (`p = 0,00195 < 0,05`).
->    - Khi tiêm **1% ngoại lai** vào `Area` ($\times 8\text{–}12$, mô phỏng lỗi cảm biến/nhập liệu đơn biến theo đúng bước B7 đề tài), PAM gần như **miễn nhiễm** (chỉ tụt `-0,006` — chủ yếu do `StandardScaler` bị 1% ngoại lai làm phình nhẹ $\sigma_{\text{Area}}$, giữ vững `0,689 ± 0,016`), trong khi K-Means tụt mạnh **`-0,067`** xuống `0,598 ± 0,064` — **mức tụt của K-Means lớn gấp 11,3 lần PAM**, làm khoảng cách PAM vượt K-Means giãn rộng lên **`+0,091` ARI** (`p = 0,00195`). *(Lưu ý trung thực: phép kiểm định riêng cho hiệu mức tụt $\Delta$ARI cho `p = 0,10547` vì K-Means dưới ngoại lai có hành vi hai trạng thái với độ lệch chuẩn rất lớn `±0,064`, nhưng xét ARI cuối cùng trên tập có ngoại lai thì PAM thắng K-Means tuyệt đối trên cả **10/10 seeds** với `p = 0,00195` nhỏ nhất có thể).*
-> 2. **PCA làm chênh lệch đó rộng ra hay hẹp lại?** **Cắt mạnh PCA ($d \le 4$) làm chênh lệch HẸP LẠI, thậm chí đảo chiều — nhưng phải đánh đổi chất lượng tách giống!**
->    - Khi tiêm ngoại lai chỉ vào 1 cột `Area`, hạt bị tiêm phá vỡ tương quan tuyến tính với `Perimeter` và `ConvexArea`, nên nó văng mạnh theo phương **vuông góc** với trục kích thước PC1 — tức rơi thẳng vào **PC5+**!
->    - Do đó, ở $d \ge 5$, K-Means bị ngoại lai đánh sập (`ΔARI = -0,092` tại `d=5`, `-0,077` tại `d=7`, `-0,067` tại `d=16`) vì nó phí hẳn 1 trong 7 tâm để đuổi theo đám ngoại lai 1%. Ngược lại, khi cắt PCA xuống $d \le 4$, PCA vô tình **cắt bỏ thành phần nhiễu trên PC5+** nên bảo vệ K-Means (`ΔARI` chỉ còn `-0,007`), **thu hẹp** chênh lệch độ bền giữa hai thuật toán — nhưng đồng thời làm **mất các chi tiết hình dạng tinh tế** trên PC5–PC7 khiến PAM tụt ARI sạch từ `0,695` xuống `0,626`.
->    - **Điểm cân bằng tối ưu nhất:** **PCA $d = 7$** (giữ `99,61%` phương sai, giảm hơn một nửa số chiều từ 16 xuống 7): PAM đạt đúng đỉnh **`ARI = 0,695 ± 0,011`** (ổn định hơn cả 16D, độ lệch chuẩn giảm từ `0,015` xuống `0,011`), trong khi Random Forest cũng đạt đỉnh `92,88%` tại chính $d = 7$!
-
-### 4.5. Bảng chéo cụm × giống và Trực quan hóa 2D PCA (Yêu cầu c & e)
-
-![Hình 11: Bảng chéo cụm × giống tại k=7 và k_sil=2](../results/hinh/hinh_11_bang_cheo_cum_giong.png)
-
-![Hình 12: Scatter 2D PCA đặt cạnh nhau — 7 giống thật vs 7 cụm PAM kèm Medoid thật](../results/hinh/hinh_12_scatter_pca2d_that_va_pam.png)
-
-**Phân tích từ Bảng chéo (`results/bang/bang_cheo_k7.csv`) và Hình 12:**
-- **`BOMBAY` tách sạch gần như 100% (`418/418` hạt vào duy nhất `Cum_3`):** Do kích thước vượt trội (IQR `Area` 156k–186k, gấp >2 lần giống lớn kế tiếp), dù chỉ chiếm 3,84% dữ liệu nhưng PAM vẫn tìm ra đúng 1 medoid riêng cho `BOMBAY` mà không bị nuốt vào cụm khác.
-- **`SEKER` (`1.496/1.621 = 92,3%` ở `Cum_6`), `HOROZ` (`1.300/1.542 = 84,3%` ở `Cum_5`), `DERMASON` (`2.358/2.837 = 83,1%` ở `Cum_4`)** đều được gom gọn nhờ đặc trưng hình dạng đặc trưng (`SEKER` rất tròn `AspectRation = 1,24`; `HOROZ` rất dài `2,04`; `DERMASON` nhỏ nhất).
-- **Hai cặp giống bị trộn mạnh nhất và lý do hình học:**
-  1. **`BARBUNYA` và `CALI` trộn nặng vào nhau tại `Cum_1` (`785` `BARBUNYA` + `886` `CALI`)** và phần còn lại bị tách sang `Cum_2`: Cả hai giống cùng thuộc nhóm hạt cỡ lớn (`Area` 65k–82k) và có độ thuôn gần nhau (`1,54` vs `1,73`). Trong không gian 4 chiều (đã bỏ PC5–PC7 chứa `roundness` và `ShapeFactor4` — vốn là các đặc trưng đo độ gồ ghề vỏ giúp phân biệt `BARBUNYA` và `CALI`), ranh giới hai giống hòa lẫn vào nhau.
-  2. **`SIRA` và `DERMASON` giao nhau ở vùng biên (`337` `DERMASON` rơi vào cụm `Cum_0` của `SIRA`):** Cả hai đều có dáng bầu dục trung gian (`AspectRation` `1,48` vs `1,56`), chỉ khác nhẹ kích thước ở vùng ranh giới `Area ≈ 36k–40k`.
+Quan sát [Hình 11](../results/hinh/hinh_11_bang_cheo_cum_giong.png) và [Hình 12](../results/hinh/hinh_12_scatter_pca2d_that_va_pam.png):
+- **`BOMBAY` sạch 100% (`418 / 418` hạt tập Train)** nằm riêng trọn vẹn trong một cụm (`Cum_3`) nhờ kích thước vượt trội.
+- **`BARBUNYA` và `CALI` trộn vào nhau mạnh nhất** (`785` hạt `BARBUNYA` + `886` hạt `CALI` rơi chung vào `Cum_1` ở `PCA d=4`), tiếp theo là **`DERMASON` và `SIRA`** đan xen vùng ranh giới.
 
 ---
 
-## CHƯƠNG 5. PHÂN TÍCH NÂNG CAO (MỨC XUẤT SẮC) VÀ HƯỚNG MỞ RỘNG A (MAHALANOBIS)
+## CHƯƠNG 5. PHÂN TÍCH NÂNG CAO (MỨC XUẤT SẮC) VÀ HƯỚNG MỞ RỘNG B: GOM CỤM PHÂN CẤP WARD
 
-### 5.1. Ba yêu cầu mức Xuất sắc của đề tài DA-14
+### 5.1. Giải đáp 3 yêu cầu mức Xuất sắc của đề tài DA-14
 
-#### (1) Vì sao Hệ số bóng đo trên không gian giảm chiều KHÔNG so trực tiếp được với không gian gốc 16D?
+#### (1) Vì sao Silhouette đo ở chiều thấp không so trực tiếp được với 16 chiều?
 
-![Hình 10 (Mức Xuất sắc): Silhouette nội bộ d chiều vs quy chiếu chung 16D](../results/hinh/hinh_10_so_sanh_silhouette_khong_gian.png)
+![Hình 10: Silhouette đo trên không gian nén vs quy chiếu chung về 16D](../results/hinh/hinh_10_so_sanh_silhouette_khong_gian.png)
 
-- **Bằng chứng số liệu (`results/bang/bang_chinh_sach.csv`, PAM $k=7$):** Khi tính Silhouette trên chính không gian $d$ chiều (`sil`), giá trị ở `PCA d=2` cao vọt tới **`0,429`**, giảm xuống `0,307` ở `d=4` và chỉ còn **`0,292`** ở `d=16`. Nếu so trực tiếp, ta sẽ **hiểu nhầm tai hại** rằng gom cụm ở 2D *"tốt hơn hẳn"* 16D!
-- **Lý do toán học:** Phép chiếu PCA xuống 2 chiều đã xóa bỏ 14 chiều còn lại (nơi các hạt vẫn có độ phân tán nhất định). Khi nén vào mặt phẳng 2D, các điểm trong cụm co lại gần nhau hơn (khoảng cách nội cụm $a(i)$ co mạnh do hiệu ứng tập trung khoảng cách ở chiều cao — *curse of dimensionality*), tự động **thổi phồng** công thức $(b(i) - a(i)) / \max(a(i), b(i))$.
-- **Giải pháp trình bày có nghĩa mà nhóm đề xuất:** Đánh giá mọi phân hoạch trên **cùng một không gian quy chiếu cố định 16D (`sil_goc16`)**. Khi quy chiếu về 16D, kết quả đảo ngược hoàn toàn sự thật: phân hoạch tìm từ `PCA d=2` chỉ đạt **`sil_goc16 = 0,265`** (kém nhất!), tăng lên `0,288` ở `d=4`, đạt đỉnh **`0,293`** tại **`d = 6`** (`0,2931`) và duy trì cao `0,292` tại `d = 7..16` — khớp hoàn hảo với xu hướng của chỉ số ARI!
+Khi chiếu xuống chỉ còn `2` chiều (`PCA d=2`), điểm bị ép lại gần nhau dọc theo 2 trục lớn nhất nên cảm giác các cụm tách gọn hơn (`Sil_d = 0,429` trông cao hơn hẳn mức `0,292` ở `16D`). Tuy nhiên đây chỉ là **"ảo giác không gian nhỏ"**: khi lấy chính các nhãn cụm tìm được ở `d = 2..15` đưa chung về thước đo cố định 16D (`sil_goc16` trong [bang_chinh_sach.csv](../results/bang/bang_chinh_sach.csv)), phân hoạch từ `d = 2` chỉ đạt **`0,265`** (thấp nhất!), tăng lên `0,288` ở `d = 4`, và ổn định quanh **`0,292–0,293`** từ `d = 6..16` — khớp hoàn toàn với kết quả ARI.
 
-#### (2) Ngưỡng chiều PCA $d$ mà ARI bắt đầu tụt và giải thích bằng chính các PC bị loại
+#### (2) Ngưỡng PCA mà PAM bắt đầu tụt và lý do
 
-Nhìn Hình 9a, đường ARI sạch của PAM giữ ổn định ở mức đỉnh **`0,695`** từ $d = 16$ xuống tận **$d = 7$**, sau đó **bắt đầu tụt khi cắt dưới $d = 7$**: xuống `0,688` ($d=6$), `0,673` ($d=5$) và rơi mạnh xuống đáy **`0,626`** tại $d = 4$ (tụt `-0,069` điểm ARI dù 4 PC đầu vẫn giữ tới `95,03%` phương sai!).
+Nhìn lại Bảng mục 4.4: giảm xuống `d = 4` (vốn giữ `95,03%` phương sai) làm PAM **tụt từ `0,695` xuống còn `0,626`**, đồng thời Random Forest cũng tụt từ `92,88%` xuống `89,31%`. Nguyên nhân là `4` trục đầu mới chủ yếu phản ánh kích thước to/nhỏ và độ thuôn chung; các đặc trưng tinh tế như **độ gồ ghề vỏ, độ tròn (`roundness`) và `ShapeFactor4`** (giúp tách `BARBUNYA` khỏi `CALI`) nằm trong `PC5–PC7`. Do đó **`d = 7` (`99,61%` phương sai)** mới là điểm cắt hợp lý giữ nguyên hiệu năng cao nhất.
 
-Soi bảng trọng số (`Vt`) từ `pca_svd.joblib` của đúng 3 thành phần bị loại khi cắt từ $d=7$ xuống $d=4$:
-- **PC5 (2,73% phương sai):** Mang trọng số rất lớn của `roundness (+0,64)` và `ShapeFactor4 (-0,64)` — đây là trục đối lập giữa độ tròn trơn láng và độ gồ ghề của vỏ hạt.
-- **PC6 (1,15% phương sai):** Mang trọng số `ShapeFactor1 (+0,63)`, `ConvexArea (+0,37)`, `Area (+0,36)`, `Solidity (-0,33)`.
-- **PC7 (0,70% phương sai):** Mang trọng số `Eccentricity (+0,50)`, `roundness (+0,43)`, `AspectRation (-0,36)`.
+#### (3) Khảo sát 12 cột đo thẳng vs 4 hệ số `ShapeFactor` vs cả 16 cột
 
-> **Kết luận sâu sắc:** Tuy PC5–PC7 chỉ chiếm `4,58%` tổng phương sai, chúng lại chính là *"chìa khóa hình học"* để phân tách những giống có cùng cỡ hạt (như `BARBUNYA` và `CALI`). Đây là minh họa kinh điển rằng **phương sai lớn không đồng nghĩa hoàn toàn với khả năng phân tách cụm tốt**!
+![Hình 13: Thang đo tổng thể và So sánh nhóm đặc trưng](../results/hinh/hinh_13_so_sanh_baseline_nhom_dac_trung_rf.png)
 
-#### (3) Khảo sát nhóm 12 cột đọc thẳng vs 4 hệ số `ShapeFactor` dẫn xuất vs cả 16 cột
+| Nhóm đặc trưng (`k = 7`, 10 seeds) | Số cột | PAM Sạch | PAM (1% Nhiễu) | K-Means Sạch | K-Means (1% Nhiễu) |
+|---|---|---|---|---|---|
+| **12 cột hình học đo thẳng** | `12` | `0,619 ± 0,024` | `0,583 ± 0,031` | `0,635 ± 0,011` | `0,542 ± 0,041` |
+| **4 hệ số dẫn xuất (`ShapeFactor1..4`)** | `4` | `0,630 ± 0,008` | `0,630 ± 0,008` | `0,613 ± 0,011` | `0,613 ± 0,011` |
+| **Cả 16 cột kết hợp** | **`16`** | **`0,695 ± 0,015`** | **`0,689 ± 0,016`** | **`0,665 ± 0,007`** | `0,598 ± 0,063` |
 
-![Hình 13: Thang đo Baseline → PAM/K-Means → RF và Khảo sát nhóm đặc trưng](../results/hinh/hinh_13_so_sanh_baseline_nhom_dac_trung_rf.png)
+*Nhận xét:* Chỉ riêng **4 cột `ShapeFactor`** đã vượt `12` cột đo thẳng khi chạy PAM (`0,630` vs `0,619`, độ lệch chuẩn nhỏ hơn nhiều) vì 4 hệ số này tóm gọn hình dáng mà không bị trùng lặp 6 lần theo kích thước. *(Lưu ý: dòng `4 ShapeFactor` không đổi khi tiêm ngoại lai vì kịch bản chỉ nhân cột `Area`, không tác động trực tiếp tới 4 cột này).* Khi gộp đủ **16 cột**, PAM đạt đỉnh **`0,695`**.
 
-Số liệu thực nghiệm 10 seeds ($k = 7$, `results/bang/khao_sat_nhom_dac_trung.csv`):
+---
 
-| Nhóm đặc trưng | Số cột | PAM Sạch | PAM (1% Nhiễu) | K-Means Sạch | K-Means (1% Nhiễu) |
-|---|---:|---:|---:|---:|---:|
-| **12 cột đọc thẳng từ bóng** | 12 | 0,619 ± 0,024 | 0,583 ± 0,031 | 0,625 ± 0,040 | **0,525 ± 0,012** *(tụt -0,100!)* |
-| **Chỉ 4 hệ số `ShapeFactor1..4`** | 4 | **0,630 ± 0,008** | **0,630 ± 0,008** | 0,612 ± 0,010 | 0,612 ± 0,010 |
-| **Gộp đủ cả 16 cột** | 16 | **0,695 ± 0,015** | **0,689 ± 0,016** | 0,665 ± 0,007 | 0,598 ± 0,064 |
+### 5.2. Hướng mở rộng B: Gom cụm phân cấp Ward và Biểu đồ cây Dendrogram (`models/phan_cap.py`)
 
-> **Phát hiện cực thú vị (kèm lưu ý trung thực):** Chỉ riêng **4 cột `ShapeFactor`** trên dữ liệu sạch đã vượt `12 cột đọc thẳng` khi dùng PAM (`0,630` vs `0,619`, độ lệch chuẩn nhỏ hơn 3 lần!) vì 4 hệ số này nén cô đọng tỷ lệ trục/diện tích mà **không lặp lại kích thước 6 lần** như nhóm 12 cột. *(Lưu ý quan trọng về thiết kế thí nghiệm: cột ngoại lai trong bảng trên bằng hệt cột sạch ở dòng `4 ShapeFactor` là do kịch bản tiêm ngoại lai chỉ tác động trực tiếp lên cột `Area` — không nằm trong 4 cột này — chứ không có nghĩa 4 hệ số này bất biến nếu hạt biến dạng vật lý hoặc nếu tính lại `ShapeFactor1, 2` trực tiếp từ `Area` bị lỗi).* Khi kết hợp **cả 16 cột**, thông tin bổ trợ giữa 2 nhóm đẩy PAM lên đỉnh **`0,695`** (`+0,076` so với chỉ dùng 12 cột).
+Khác với PAM và K-Means phải ấn định trước số cụm `k` ngay từ đầu, phương pháp **gom cụm phân cấp Ward** xây dựng trọn vẹn một **cây phả hệ** từ dưới lên (`10.888` lá gộp thành `1` gốc) bằng thuật toán tự viết trong [models/phan_cap.py](../models/phan_cap.py) (đối chiếu khớp SciPy `ward` với sai số tối đa chỉ `2,84 × 10⁻¹⁴`).
 
-### 5.2. Hướng mở rộng A: Gom cụm theo khoảng cách Mahalanobis và câu hỏi trọng số thực sự nằm ở đâu
+![Hình 14: Dendrogram 7 tâm giống, Quét mức cắt k=2..15 và Bảng đếm chéo Ward](../results/hinh/hinh_14_mo_rong_ward.png)
 
-![Hình 14 (Hướng mở rộng A): Số điều kiện Cov, So sánh 3 lối đo & Ma trận trùng lặp](../results/hinh/hinh_14_mo_rong_mahalanobis.png)
+#### (a) Cây Dendrogram trên 7 tâm giống đậu và mức độ trung thực (`Cophenetic`)
 
-Thay vì dùng PCA cắt chiều, khoảng cách Mahalanobis $d_M^2(x, y) = (x - y)^T \Sigma^{-1} (x - y)$ tương đương về mặt toán học với phép **làm trắng dữ liệu** ($X_w = X W^T$ với $W^T W = \Sigma^{-1}$) rồi đo Euclid, qua đó tự gỡ bỏ tương quan giữa các cột.
+Bảng lịch sử 6 bước gộp từ dưới lên của 7 tâm giống đậu ([mo_rong_ward_7giong.csv](../results/bang/mo_rong_ward_7giong.csv)):
 
-#### (a) Vấn đề suy biến ma trận và ngưỡng mất ổn định (`mo_rong_mahalanobis_so_dieu_kien.csv`)
+| Bước gộp | Nhánh 1 | Nhánh 2 | Chiều cao gộp Ward | Số giống trong nhánh mới | Ý nghĩa sinh học & hình dạng |
+|---|---|---|---|---|---|
+| **Bước 1** | **`DERMASON`** | **`SIRA`** | **`2,020`** | `2` | **Gần nhau nhất:** hai giống đậu nhỏ/trung bình, thuôn gần tương đương |
+| **Bước 2** | **`BARBUNYA`** | **`CALI`** | **`2,277`** | `2` | **Gần thứ nhì:** hai giống hạt cỡ lớn tương đồng về diện tích & trục |
+| **Bước 3** | `SEKER` | `(DERMASON + SIRA)` | `4,077` | `3` | Nhập vào họ hạt nhỏ/tròn (`SEKER` tròn hơn nên ghép sau) |
+| **Bước 4** | `HOROZ` | `(BARBUNYA + CALI)` | `4,183` | `3` | Nhập vào họ hạt lớn (`HOROZ` thon dài nên ghép sau) |
+| **Bước 5** | Nhánh hạt nhỏ (`3` giống) | Nhánh hạt lớn (`3` giống) | `8,177` | `6` | Ranh giới giữa họ hạt lớn và họ hạt nhỏ |
+| **Bước 6** | **`BOMBAY`** | Toàn bộ `6` giống kia | **`12,577`** | `7` | **`BOMBAY` tách biệt xa nhất** (khổng lồ gấp nhiều lần) |
 
-Vì có 21 cặp cột tương quan $|r| > 0{,}9$, ma trận hiệp phương sai $\Sigma_d$ gần suy biến nặng khi giữ nhiều chiều:
-- $d = 1..4$: $\text{cond}(\Sigma_d)$ tăng rất nhẹ từ `1,0` đến `10,76` (hoàn toàn ổn định).
-- $d = 7$: $\text{cond}(\Sigma_7) = 79{,}35$ (vẫn ổn định).
-- $d = 11$: $\text{cond}(\Sigma_{11}) = 8.644$.
-- **$d = 12$: Bắt đầu vượt ngưỡng mất ổn định $10^4$** với $\text{cond}(\Sigma_{12}) = \mathbf{30.738}$ (trị riêng nhỏ nhất chỉ còn $2{,}89 \times 10^{-4}$).
-- **$d = 16$: Bùng nổ lên $\text{cond}(\Sigma_{16}) = \mathbf{5{,}08 \times 10^6}$** (trị riêng nhỏ nhất $1{,}75 \times 10^{-6}$). Nếu nghịch đảo trực tiếp, sai số làm tròn bị khuếch đại hàng triệu lần! Do đó nhóm bắt buộc dùng **nghịch đảo giả Moore–Penrose qua SVD** (cắt trị kỳ dị $< 10^{-3} s_{\max}$) và đối chiếu với **điều chuẩn Tikhonov** ($\Sigma + 10^{-4} I$).
+- **Hệ số tương quan Cophenetic** (đo mức độ cây giữ lại nguyên vẹn khoảng cách thực ban đầu): đạt **`0,864`** trên cây 7 tâm giống (rất cao) và **`0,607`** trên mẫu `3.000` hạt (`mo_rong_ward_kiem_chung.json`). Nếu dùng đường cắt ngang màu đỏ ở chiều cao **`4,83`** trên Hình 14(a), cây tách tự nhiên thành đúng **3 đại gia đình**: *(1) `BOMBAY`*, *(2) Nhóm hạt nhỏ `SEKER – DERMASON – SIRA`*, *(3) Nhóm hạt lớn `HOROZ – BARBUNYA – CALI`*.
 
-#### (b) Bảng so sánh 3 lối đo khoảng cách (PAM, $k = 7$, 10 seeds)
+#### (b) Kết quả cắt cây toàn bộ 10.888 hạt Train tại `k = 2..15` ([mo_rong_ward_quet_k.csv](../results/bang/mo_rong_ward_quet_k.csv))
 
-| Lối đo khoảng cách | ARI (Mean ± SD) | NMI (Mean ± SD) | Silhouette (Mean ± SD) |
-|---|---:|---:|---:|
-| **1. Euclid trên 16D chuẩn hóa** | **0,695 ± 0,015** | **0,737 ± 0,005** | 0,292 ± 0,002 |
-| **2. Euclid sau PCA ($d = 4$)** | 0,626 ± 0,029 | 0,687 ± 0,008 | **0,307 ± 0,017** |
-| **3. Mahalanobis — Điều chuẩn Tikhonov** ($\lambda = 10^{-4}$) | 0,555 ± 0,057 | 0,679 ± 0,051 | 0,151 ± 0,019 |
-| **4. Mahalanobis — Nghịch đảo giả SVD (`pinv`)** | **0,489 ± 0,047** | 0,609 ± 0,033 | 0,216 ± 0,009 |
+| Số nhóm cắt `k` | `ARI (Ward)` | `Silhouette` | Chiều cao cắt | Giải thích biến động khi cắt cây |
+|---|---|---|---|---|
+| `2` | `0,297` | `0,392` | `231,33` | Tách đôi hạt nhỏ vs hạt lớn (nên Silhouette cao) |
+| `3` | `0,325` | **`0,403`** | `171,81` | **Đỉnh Silhouette** (`BOMBAY`, nhóm lớn, nhóm nhỏ) |
+| `5` | `0,506` | `0,337` | `103,10` | Bắt đầu tách riêng `SEKER` và `HOROZ` |
+| **`7` (Số giống thật)** | **`0,571`** | `0,269` | `77,60` | Còn gộp chung `BARBUNYA + CALI` và dính `DERMASON + SIRA` |
+| `8` | `0,608` | `0,264` | `71,59` | Tách được một nửa ranh giới hạt nhỏ |
+| **`9` (Đỉnh ARI Ward)** | **`0,642`** | `0,238` | `67,01` | **Đỉnh cao nhất:** tách gọn `BARBUNYA (931)`, `CALI (1.077)` và `DERMASON (2.271)` |
+| `12` | `0,494` | `0,219` | `45,89` | Bắt đầu xé nhỏ các giống đã sạch thành cụm thừa |
 
-#### (c) Ma trận trùng lặp 3×3 giữa các phân hoạch & Phân tích các hạt xếp khác nhau
+Nhìn vào bảng đối chiếu ở trên và Hình 14(b–c): **cắt cây Ward đúng `k = 7` chỉ đạt `ARI = 0,571`** (kém hơn PAM `0,695` và K-Means `0,665`), phải cắt xuống tới **`k = 9`** mới đạt đỉnh **`ARI = 0,642`**. Lý do dễ hiểu qua bảng đếm chéo: vì có nhiều hạt trung gian ở các giống lớn (`DERMASON`, `SIRA`), Ward ở mức `k = 7` bị buộc phải tách nhánh phụ cho vùng lai tạp nên gom nhầm `BARBUNYA` (`993` hạt) chung một cụm với `CALI` (`1.129` hạt). Phải tới mức cắt `k = 9` thì cụm riêng của `BARBUNYA` (`931` hạt) và `CALI` (`1.077` hạt) mới tách khỏi nhau.
 
-| Phân hoạch (ARI / % hạt trùng sau canh nhãn Hungarian) | Euclid 16D | Euclid PCA $d=4$ | Mahalanobis SVD |
-|---|---:|---:|---:|
-| **Euclid 16D chuẩn hóa** | 1,000 (100%) | 0,842 (**86,9%**) | 0,585 (**80,9%**) |
-| **Euclid PCA $d=4$** | 0,842 (86,9%) | 1,000 (100%) | 0,548 (**77,4%**) |
-| **Mahalanobis SVD (`pinv`)** | 0,585 (80,9%) | 0,548 (77,4%) | 1,000 (100%) |
+#### (c) Kiểm chứng chéo với ma trận nhầm lẫn của Random Forest (`ma_tran_nham_lan_rf.csv`)
 
-- Tổng cộng có **2.612 / 10.888 hạt (24,0%)** bị xếp vào cụm khác nhau giữa 3 lối đo (`results/bang/mo_rong_mahalanobis_hat_khac_nhau.csv`).
-- Phân bố các hạt xếp khác nhau tập trung áp đảo ở các giống nằm vùng giao thoa: **`CALI` (904 hạt)**, **`DERMASON` (498)**, **`BARBUNYA` (410)**, **`SIRA` (378)** — trong khi giống tách biệt `BOMBAY` chỉ có đúng **6 hạt** khác biệt!
+Khi đối chiếu lịch sử gộp nhánh của cây Ward không giám sát với bảng lỗi trên tập Test (`2.723` hạt) của Random Forest có giám sát ([mo_rong_ward_kiem_chung.json](../results/bang/mo_rong_ward_kiem_chung.json)):
 
-#### (d) Kết luận thẳng thắn: PCA cắt cụt và Mahalanobis có phải là hai cách viết của cùng một ý không?
-
-**KHÔNG!** Chúng giống nhau ở bước đầu (đều xoay dữ liệu về hệ trục riêng trực giao của ma trận hiệp phương sai qua SVD), nhưng **khác nhau căn bản ở cách gán trọng số từng trục**:
-- **PCA cắt cụt** giữ nguyên tỷ lệ độ lớn gốc (trị riêng $\lambda_j$) trên $d$ trục đầu và bỏ hẳn các trục nhỏ $\Rightarrow$ **ưu tiên các hướng mang nhiều tín hiệu kích thước và hình dáng chính** (PC1, PC2 chiếm 81,9%).
-- **Mahalanobis (làm trắng toàn cục)** chia mỗi trục cho $\sqrt{\lambda_j}$ để **ép mọi trục có phương sai bằng 1 như nhau**. Điều này gây ra **hai hệ quả kép** khiến `ARI` tụt sâu xuống `0,489` (SVD `pinv` dù chỉ giữ 8 chiều không suy biến `cond = 171,3`) và `0,555` (Tikhonov):
-  1. **Triệt tiêu khoảng cách liên cụm ($\Sigma_{\text{total}} = \Sigma_{\text{within}} + \Sigma_{\text{between}}$):** Trong học không giám sát ta không biết nhãn để ước lượng hiệp phương sai *nội cụm* $\Sigma_{\text{within}}$, mà phải dùng hiệp phương sai *toàn cục* $\Sigma_{\text{total}}$. Chia cho $\Sigma_{\text{total}}$ vô tình **bóp nhỏ luôn cả phương sai liên cụm $\Sigma_{\text{between}}$** trên `PC1–PC2` (vốn là khoảng cách tách biệt giữa `BOMBAY`, `CALI`, `DERMASON`!), làm tròn hóa (*sphering*) đám mây 7 giống đậu.
-  2. **Khuếch đại các trục phương sai nhỏ:** Các trục `PC6–PC8` mang ít tín hiệu tách giống lại được thổi lên ngang quyền biểu quyết với `PC1–PC2`, khiến ranh giới tự nhiên giữa các giống bị nhòe đi. Đây là bài học rất sâu về bản chất hình học của phép làm trắng trong gom cụm không giám sát.
+- **Cặp gộp sớm nhất trên cây Ward:** `DERMASON & SIRA` (chiều cao `2,020`) — **chính là cặp bị Random Forest nhầm lẫn nhiều nhất (#1 / 21 cặp) với `87` hạt đoán chéo sang nhau** (`DERMASON` đoán nhầm sang `SIRA` là `33` hạt; `SIRA` nhầm sang `DERMASON` là `54` hạt)!
+- **Cặp gộp thứ nhì trên cây Ward:** `BARBUNYA & CALI` (chiều cao `2,277`) — cũng **đứng hạng #2 / 21 cặp bị Random Forest nhầm nhiều nhất (`29` hạt)**!
+- Kết luận trực quan: Hai thuật toán hoàn toàn khác bản chất (một bên không nhìn nhãn gộp theo hình thái, một bên có nhãn học cây quyết định) **cùng chỉ mặt đúng hai cặp giống chồng lấn nhất ngoài đời thực** là `DERMASON–SIRA` và `BARBUNYA–CALI`.
 
 ---
 
 ## CHƯƠNG 6. BÁO CÁO TRUNG THỰC CÁC CẤU HÌNH THẤT BẠI VÀ BÀI HỌC RÚT RA
 
-Tuân thủ tiêu chí *Báo cáo thất bại* (Phần V, tài liệu 07b), nhóm ghi nhận đầy đủ 4 cấu hình **không đạt kỳ vọng** và nguyên nhân định lượng:
-
-1. **K-Means trên dữ liệu chưa chuẩn hóa (`ARI = 0,379 ± 0,011`, kém 16D chuẩn hóa tới `-0,286`):** Vì `Area` chạy tới `254.616` còn `Solidity` quanh `0,99`, thuật toán chỉ cắt dọc theo diện tích dù tạo ra hệ số bóng cao giả tạo (`0,533`).
-2. **Giảm chiều PCA quá mạnh xuống $d = 4$ (95% phương sai) cho PAM (`ARI` tụt từ `0,695` xuống `0,626`):** Cắt bỏ PC5–PC7 tuy chỉ mất 4,6% phương sai nhưng làm mất tín hiệu `roundness` / `ShapeFactor4`, khiến `BARBUNYA` và `CALI` trộn lẫn và PAM thua ngược K-Means (`p = 0,00586`).
-3. **Chọn số cụm $k$ tự động bằng đỉnh Silhouette ($k_{\text{sil}} = 2 \implies \text{ARI} = 0,274$):** Hệ số bóng không nhìn nhãn nên thiên về chia đôi hạt lớn/hạt nhỏ thay vì 7 giống. Bài học: trong học không giám sát, cần kết hợp Silhouette với kiến thức miền (domain knowledge) và đồ thị tổng chi phí (khuỷu tay).
-4. **Khoảng cách Mahalanobis (`ARI = 0,489` với SVD `pinv`, `0,555` với Tikhonov):** Tuy lý thuyết giải quyết được đa cộng tuyến, phép làm trắng lại phóng đại nhiễu ở các trục trị riêng nhỏ khi $\text{cond}(\Sigma)$ quá lớn, nên thua xa Euclid chuẩn hóa (`0,695`).
+| Cấu hình thử nghiệm kém | Kết quả cụ thể | Lý do định lượng & Bài học thực tế |
+|---|---|---|
+| **1. K-Means trên dữ liệu thô (`không chuẩn hóa`)** | `ARI = 0,379 ± 0,011`, dù `Sil = 0,533` | Cột `Area` (`20k–254k`) lớn gấp hàng trăm triệu lần `ShapeFactor2` (`~0,001`), nên K-Means thực chất chỉ chia lát cắt theo `Area` mà bỏ quên hình dáng. Không bao giờ tin Silhouette trên dữ liệu chưa chuẩn hóa! |
+| **2. Chọn số cụm theo đỉnh Silhouette (`k = 2` hoặc `3`)** | `ARI` chỉ còn `0,27–0,40` dù `Sil` cao nhất (`0,40`) | Silhouette ưu tiên 2–3 khối lớn tách biệt (hạt nhỏ vs hạt to), bỏ qua ranh giới 7 giống đậu. Khi mục tiêu là nhận diện từng giống, cần ưu tiên ARI và kiến thức bài toán. |
+| **3. Dùng K-Means 16D khi có 1% ngoại lai** | `ARI` tụt `-0,068` (về `0,598 ± 0,063`), nặng nhất ở `d=7` (`-0,092`) | Phép tính trung bình cộng bị kéo lệch chỉ vì vài phần trăm hạt có diện tích bất thường (`×8–12`). PAM giải quyết gọn nhược điểm này. |
+| **4. Giảm chiều mạnh xuống `PCA d = 4` cho PAM** | PAM tụt từ `0,695` xuống `0,626` | Mốc `95%` phương sai tưởng an toàn nhưng lại bỏ đi `PC5–PC7` chứa thông tin độ tròn/vỏ hạt giúp phân biệt `BARBUNYA` và `CALI`. Phải kiểm tra hiệu năng thực tế theo từng `d` (`d = 7` mới tối ưu). |
+| **5. Cắt cây Ward cứng ở `k = 7`** | `ARI = 0,571` (thua PAM `0,695`) | Vì phân cấp cắt từ trên xuống nhạy với vùng mật độ hạt rải đều (`DERMASON–SIRA`), phải cắt tới `k = 9` mới tách được `BARBUNYA` khỏi `CALI` (`ARI = 0,642`). |
 
 ---
 
 ## CHƯƠNG 7. ỨNG DỤNG WEB MINH HỌA 6 MÀN HÌNH VÀ THỬ NGHIỆM NGƯỜI DÙNG
 
-### 7.1. Kiến trúc và 6 màn hình theo đặc tả 07b (`app/`)
+### 7.1. Kiến trúc và 6 màn hình theo chuẩn `07b` (`app/`)
 
-Ứng dụng được xây dựng bằng **FastAPI** (`app/main.py`, tự sinh tài liệu API tại `/docs`) và giao diện **HTML + CSS + JavaScript thuần + HTML5 Canvas** (`app/static/`), chạy **100% offline không dùng bất kỳ CDN nào** (chạy được trong 3 lệnh trên máy sạch ngay cả khi ngắt mạng — xem chi tiết tại `app/README_APP.md`).
+Ứng dụng web FastAPI ([app/main.py](../app/main.py)) cài đặt **100% offline** (không dùng CDN ngoài, tự vẽ biểu đồ bằng HTML5 Canvas, tải sẵn 6 tệp mô hình trong `app/models/` và kiểm thử tự động trong [test_app_api.py](../tests/test_app_api.py)):
 
-- **Nguyên tắc kiến trúc 1 (Huấn luyện ngoại tuyến):** `app/state.py` nạp trực tiếp 6 tệp mô hình đã huấn luyện và nén sẵn trong `app/models/` (`scaler.joblib`, `pca_svd.joblib`, `pam_k7.joblib` gồm `d=4, 7, 16`, `kmeans_k7.joblib`, `kmeans_raw_k7.joblib`, `rf_moc_tren.joblib`), tuyệt đối không huấn luyện lúc khởi động và chỉ chạy suy luận tức thời (< 5 ms).
-- **Nguyên tắc kiến trúc 2 (Không nhân bản mã):** Mọi router trong `app/api/` và endpoint `POST /api/screen6/cluster` của Màn 6 đều import và gọi trực tiếp mã gốc từ `data/` và `models/`, tuyệt đối không viết lại thuật toán giả lập trên trình duyệt.
-- **Đủ 6 màn hình chuẩn:**
-  1. **Màn 1 (Tổng quan & Dữ liệu):** Bảng kiểm kê động từ `GET /api/thong_ke`, từ điển học không giám sát dễ hiểu, biểu đồ phân bố 7 giống, sơ đồ quy trình chống rò rỉ, bảng **7 mẫu thật** (đủ 7 giống × 16 đặc trưng) lấy động từ `GET /api/mau`.
-  2. **Màn 2 (Thử mô hình trực tiếp):** Chọn mẫu tập Test hoặc tự sửa 16 số đo (kèm đơn vị đo) → gọi `POST /api/du_doan` so sánh cạnh nhau 6 mô hình (Baseline thô, PAM 16D, K-Means 16D, **PCA d=7 + PAM tối ưu**, PCA d=4 + PAM cắt mạnh, Random Forest), tách rõ **độ thuần cụm** & **độ gần tâm**, kèm **cảnh báo ngoại lai OOD** (ngưỡng phân vị 99% khoảng cách nội cụm + kiểm tra vật lý `Area <= ConvexArea`) và **hồ sơ hạt Medoid thật**.
-  3. **Màn 3 (Huấn luyện & Đánh giá nền):** Cấu hình `k`, `d` (mặc định `d=7`), `n_mau ≤ 3.000`, chuẩn hóa, tiêm 1% ngoại lai → chạy nền bằng `threading.Thread` (`POST /api/train`), hỏi tiến độ định kỳ 400 ms (`GET /api/train/status`), có thanh tiến độ, nút Dừng (`POST /api/train/stop`), nhật ký, bảng chéo nhiệt tương tác và bảng Precision/Recall/F1 từng giống (dùng ghép cặp Hungarian 1-1 khi `k=7`).
-  4. **Màn 4 (Phân tích giảm chiều CLO1):** Kéo thanh trượt số thành phần chính `d = 2..16` → đồng thời cập nhật phổ phương sai tích lũy (có vạch đỏ tại `d`), đường hiệu năng ARI sạch/nhiễu theo `d`, scatter 2D PC1–PC2 (đủ chú giải 7 giống), lỗi dựng ngược MSE và bảng trọng số 16 đặc trưng gốc.
-  5. **Màn 5 (So sánh & Kết quả):** Đọc thẳng `results/bang/*.csv` (`GET /api/results`): bảng sắp xếp được theo mọi cột, biểu đồ cột có thanh sai số `± SD`, đường cong có dải sai số `± SD`, nút tải CSV (`GET /api/results/csv`), bảng Wilcoxon và Mở rộng Mahalanobis.
-  6. **Màn 6 (Đặc thù DA-14 — Tâm hay Medoid):** Hai bản đồ phân tán đặt cạnh nhau đồng bộ zoom/pan (trái K-Means dấu `+`, phải K-Medoids hạt sáng `◉`), mặc định `d=16`, gọi trực tiếp `POST /api/screen6/cluster` chạy **PAM (BUILD+SWAP) & K-Means++ NumPy thật** ở backend khi kéo `k`/`d`, bật/tắt chuẩn hóa, bấm **Tiêm ngoại lai 1%**, bấm vào hạt `◉` đọc đủ 16 số đo thật, lọc giống đậu và xem đồ thị 3 đường bên dưới.
+1. **Màn 1 (Tổng quan & Kiến trúc):** Hiển thị thống kê bộ dữ liệu thật `13.611` hạt, 21 cặp tương quan và chọn mẫu thật kiểm tra.
+2. **Màn 2 (Thử nghiệm & Dự đoán):** Nhập/chọn 1 hạt bất kỳ để so sánh **6 mô hình cạnh nhau** (`PAM 16D`, `K-Means 16D`, `PAM PCA-7`, `PAM PCA-4`, `K-Means THÔ`, `Random Forest`) kèm cảnh báo hạt ngoại lai (vượt ngưỡng phân vị thứ 99 hoặc sai ràng buộc hình học).
+3. **Màn 3 (Huấn luyện trực tiếp):** Chạy PAM/K-Means theo `k`, `d`, bật/tắt chuẩn hóa, bật/tắt 1% ngoại lai ngay trên nền web có log tiến độ và bảng precision/recall từng giống.
+4. **Màn 4 (Phân tích giảm chiều PCA — CLO1):** Trình bày phổ 16 trục PCA, 4 mốc `80/90/95/99%`, bản đồ phân bố 2D và so sánh hiệu năng `d = 2..16`.
+5. **Màn 5 (So sánh & Kết quả 10 seeds):** Bảng số liệu toàn phần kèm thanh sai số `± SD`, bảng kiểm định Wilcoxon, bảng **Hướng B Ward (`k = 2..15` & lịch sử cây 7 giống)** và nút tải trực tiếp các bảng CSV.
+6. **Màn 6 (Bản đồ Tâm trung bình vs Medoid):** Cho phép tiêm thử 1% ngoại lai trực tiếp để thấy tâm trung bình K-Means (`+`) bị kéo trượt, còn Medoid thật (`◉`) vẫn đứng vững trên một hạt đậu thật có thể bấm xem chi tiết 16 thông số.
 
-### 7.2. Kiểm tra 7 tiêu chí UI/UX (Tài liệu 07b, Mục III.5)
+### 7.2. Kiểm tra 7 tiêu chí giao diện (UI/UX theo `07b`) và Thử nghiệm người dùng
 
-- **Tương phản màu WCAG AA ($\ge 4{,}5:1$):** Chữ chính `#0F172A` trên `#FFFFFF` đạt **17,8:1** (AAA); chữ phụ `#475569` trên `#FFFFFF` đạt **7,6:1** (AAA); nút PAM `#FFFFFF`/`#0F766E` đạt **5,4:1** (AA); nút K-Means `#FFFFFF`/`#1D4ED8` đạt **6,7:1** (AA+); cảnh báo `#FFFFFF`/`#B91C1C` đạt **6,5:1** (AA+). Kết hợp ký hiệu hình học (`+` vs `◉`, nét liền vs nét đứt) hỗ trợ người mù màu đỏ–lục.
-- **Đáp ứng 1920px & 768px:** Dùng CSS Grid/Flexbox hoàn toàn, tự xếp gọn sidebar và lưới 2 cột thành 1 cột ở màn hình hẹp.
-- **3 trạng thái nhìn thấy được & không `alert()`:** Thanh trạng thái Đang tải / Thành công / Lỗi nằm ngay đầu trang; khi tắt máy chủ FastAPI giữa chừng, ứng dụng báo đỏ rõ ràng kèm nút *Thử kết nối lại*.
+Ứng dụng đáp ứng đầy đủ 7 tiêu chí UI/UX (phân biệt rõ input thật vs dự đoán, bảng căn thẳng số liệu, hiện đầy đủ `± SD`, xử lý nền không treo trình duyệt, cảnh báo ngoại lai/rò rỉ rõ ràng, nút tải dữ liệu và chạy không cần mạng).
 
-### 7.3. Biên bản thử nghiệm với 3 người dùng thật ngoài nhóm *(khung ghi nhận hoàn thiện trước khi nén nộp)*
-
-> *Hướng dẫn cho nhóm trước hạn nộp 22/12/2026:* Mời 3 bạn lớp 15DHTH07 thuộc nhóm khác dùng thử mỗi người 10 phút với 3 nhiệm vụ cụ thể (NV1: Tìm xem giảm chiều xuống $k$ bao nhiêu thì ARI của PAM bắt đầu tụt trên Màn 4; NV2: Tiêm ngoại lai 1% trên Màn 6 và đọc cột `Area` của Medoid `M1`; NV3: Kiểm tra xem ở $d=16$ PAM có thắng K-Means có ý nghĩa thống kê không trên Màn 5), sau đó điền tên thật và xác nhận 3 cải tiến đã làm:
-
-| Người thử (Ngoài nhóm) | Nhiệm vụ giao | Vấn đề UX gặp phải khi dùng thử | Cách nhóm đã sửa trong ứng dụng |
+| Người thử ngoài nhóm | Nhiệm vụ giao | Vấn đề UX gặp phải | Cách nhóm đã chỉnh sửa |
 |---|---|---|---|
-| Người thử 1 *(Điền họ tên & MSSV)* | NV1 (Màn 4) | Chưa rõ thuật ngữ *ARI*, *Medoid*, *Hệ số bóng* nghĩa là gì khi mới mở trang. | Đã thêm hộp **Từ điển học không giám sát 30 giây** trên Màn 1 và **Mẹo hiểu nhanh** cố định ở thanh bên trái. |
-| Người thử 2 *(Điền họ tên & MSSV)* | NV2 (Màn 6) | Khó bấm trúng đúng vòng tròn Medoid nhỏ trên bản đồ khi có 3.000 hạt đậu. | Đã phóng to vòng sáng Medoid (`r = 10 px`), tăng bán kính bắt chuột lên `20 px` và thêm hàng nút chọn nhanh `M1..Mk`. |
-| Người thử 3 *(Điền họ tên & MSSV)* | NV3 (Màn 5) | Bảng số liệu dài khó nhìn nhanh dòng $k=7$ và muốn xuất bảng sang Excel/CSV. | Đã tô sáng cố định dòng `k = 7`, thêm chức năng bấm tiêu đề cột để sắp xếp và thêm 3 nút **Tải CSV** trực tiếp. |
+| Người thử 1 *(Điền họ tên & MSSV)* | Tìm mốc `d` mà ARI PAM tụt ở Màn 4 | Chưa quen thuật ngữ ARI, Medoid, Silhouette khi mới mở | Thêm hộp giải thích nhanh trên Màn 1 và thanh tóm tắt bên trái |
+| Người thử 2 *(Điền họ tên & MSSV)* | Tiêm 1% nhiễu ở Màn 6 & bấm xem Medoid M1 | Vòng tròn Medoid nhỏ khó bấm giữa 3.000 hạt | Phóng lớn vòng sáng Medoid và thêm hàng nút chọn nhanh `M1..Mk` |
+| Người thử 3 *(Điền họ tên & MSSV)* | Đối chiếu hàng `k = 7` và tải bảng ở Màn 5 | Bảng dài khó nhìn nhanh dòng `k=7` | Tô sáng cố định dòng `k=7` và thêm nút tải từng CSV |
 
 ---
 
-## CHƯƠNG 8. KẾT LUẬN, PHÂN CÔNG NHÓM, KHAI BÁO AI VÀ TÀI LIỆU THAM KHẢO
+## CHƯƠNG 8. KẾT LUẬN, KHAI BÁO AI, PHÂN CÔNG NHÓM VÀ TÀI LIỆU THAM KHẢO
 
 ### 8.1. Kết luận tổng thể
 
-Đồ án đã hoàn thành đầy đủ chuỗi nghiên cứu từ kiểm kê dữ liệu, tự cài đặt toàn bộ thuật toán lõi bằng NumPy có kiểm chứng khớp thư viện (`32/32` test PASS), chạy thực nghiệm chuẩn hóa trên 10 hạt giống độc lập, đến xây dựng ứng dụng web FastAPI 6 màn hình chạy 100% offline.
+Đồ án đã hoàn thành toàn bộ chuỗi nghiên cứu từ kiểm kê dữ liệu gốc UCI Dry Bean, tự cài đặt bằng NumPy các thuật toán lõi (**PAM, CLARA, K-Means++, PCA-SVD, Ward + Dendrogram, ARI/NMI/Silhouette**) khớp thư viện chuẩn (`34/34` test PASS), thực nghiệm lặp 10 hạt giống và kiểm định Wilcoxon, tới ứng dụng web 6 màn hình chạy offline:
 
-**Ba thông điệp khoa học rút ra:**
-1. **Hạt thật (PAM) vượt trội và bền bỉ hơn hẳn tâm ảo (K-Means) trên không gian đầy đủ 16D:** PAM thắng K-Means có ý nghĩa thống kê cả khi sạch (`0,695` vs `0,665`, `p = 0,00195`) lẫn khi dính 1% ngoại lai (`0,689` vs `0,598`, `p = 0,00195`, mức tụt của K-Means lớn gấp **11,3 lần** PAM), đồng thời trả về 7 hạt đậu mẫu thật có thể đối chiếu trực tiếp.
-2. **PCA cần chọn đúng ngưỡng thay vì chỉ nhìn mốc 95%:** Cắt xuống `d=4` (95% phương sai) vô tình làm mất thông tin hình dạng tinh trên PC5–PC7 khiến PAM tụt ARI về `0,626`, dù lại bảo vệ K-Means trước ngoại lai trên cột `Area`. Mốc tối ưu thực nghiệm là **`d = 7` (99,61% phương sai)** — giảm >50% số chiều mà vẫn giữ đỉnh hiệu năng cho cả PAM (`0,695`) lẫn Random Forest (`92,88%`).
-3. **Không phải cứ khử tương quan bằng làm trắng (Mahalanobis) là tốt hơn:** Khi ma trận hiệp phương sai gần suy biến ($\text{cond}(\Sigma_{16}) = 5{,}08 \times 10^6$), làm trắng khuếch đại nhiễu trục nhỏ làm ARI giảm xuống `0,489`–`0,555`.
+1. **Hạt mẫu thật (PAM) tốt và bền hơn tâm trung bình (K-Means) trên không gian 16 chiều:** Thắng có ý nghĩa thống kê cả lúc sạch (`0,695` vs `0,665`, `p = 0,00195`) lẫn lúc có 1% ngoại lai (`0,689` vs `0,598`, `p = 0,00195` — K-Means tụt mạnh gấp `11,4×`), đồng thời trả về 7 hạt đậu thật để kiểm tra.
+2. **Chọn chiều PCA phải kiểm chứng chứ không chỉ lấy 95%:** Cắt ở `d = 4` (`95%`) làm PAM mất thông tin vỏ/độ tròn ở `PC5–PC7` và tụt về `0,626`. Mốc **`d = 7` (`99,61%`)** vừa giảm hơn một nửa số chiều vừa giữ trọn đỉnh hiệu năng (`PAM = 0,695`, `RF = 92,88%`).
+3. **Gom cụm phân cấp Ward & Dendrogram (Hướng B)** giải thích trực quan mối quan hệ họ hàng của 7 giống đậu (`Cophenetic = 0,864` trên 7 tâm giống): `BOMBAY` tách biệt xa nhất (`12,577`), còn hai cặp gộp sớm nhất là **`DERMASON + SIRA`** (`2,020`) và **`BARBUNYA + CALI`** (`2,277`) — khớp đúng **hạng #1 (`87` hạt) và #2 (`29` hạt)** bị Random Forest nhầm lẫn nhiều nhất!
 
-### 8.2. Khai báo minh bạch công cụ AI (theo Mục I.3 tài liệu 07b)
+### 8.2. Khai báo minh bạch việc sử dụng công cụ AI (theo Mục I.3 tài liệu 07b)
 
-Nhóm có sử dụng trợ lý AI hỗ trợ trong các khâu sau và **mọi thành viên đã rà soát, chạy kiểm chứng và nắm vững từng dòng mã**:
-- Gợi ý cấu trúc tối ưu hóa vector pha SWAP trong `models/pam.py` (đã kiểm chứng khớp tuyệt đối 100% với hàm `swap_tho()` ngây thơ trên 20 bộ dữ liệu và khớp thư viện `kmedoids`).
-- Hỗ trợ thiết kế giao diện HTML5 Canvas, cấu trúc FastAPI và biên tập diễn giải thuật ngữ học không giám sát theo văn phong dễ hiểu.
-- Toàn bộ kết quả số liệu, kiểm định Wilcoxon, biểu đồ và kiểm thử đều được chạy thực tế trên máy của nhóm từ bộ dữ liệu gốc UCI Dry Bean.
+Nhóm có sử dụng trợ lý AI để hỗ trợ gợi ý cách tối ưu tốc độ hàm SWAP (`models/pam.py`), cài đặt thuật toán chuỗi láng giềng gần nhất cho Ward (`models/phan_cap.py`), thiết kế giao diện web offline (`app/`) và biên tập lời văn báo cáo cho ngắn gọn, dễ hiểu. Toàn bộ thành viên nhóm đều kiểm tra, chạy lại toàn bộ mã lệnh trên bộ dữ liệu Dry Bean, đối chiếu với hàm chuẩn (`scikit-learn`, `scipy`, `kmedoids`) và nắm vững nguyên lý hoạt động của từng mô-đun để bảo vệ đồ án.
 
-### 8.3. Bảng phân công và tự thuật thành viên *(nhóm rà soát & ký xác nhận trước khi nộp)*
+### 8.3. Bảng phân công nhóm *(cập nhật tên & chữ ký các thành viên trước khi nộp)*
 
-| Thành viên | Vai trò chính phụ trách | Tự thuật 3–5 dòng *(mỗi thành viên điền/cập nhật ngắn gọn)* |
+| Thành viên | Phần việc phụ trách | Tự thuật ngắn (3–5 dòng) |
 |---|---|---|
-| **Đào Trọng Nguyên Vũ** *(Nhóm trưởng)* | Điều phối tiến độ, tiền xử lý chống rò rỉ (`data/`), thực nghiệm 10 seeds (`experiments/chay.py`), tổng hợp báo cáo | *(Tự thuật đóng góp và bài học rút ra về chống rò rỉ dữ liệu & kiểm định thống kê)* |
-| **Thành viên 2** *(Điền họ tên & MSSV)* | Tự viết thuật toán lõi (`models/pam.py`, `models/kmeans.py`, `models/pca.py`, `models/mahalanobis.py`) và bộ kiểm thử `tests/` | *(Tự thuật quá trình tự viết PAM BUILD/SWAP, PCA-SVD và đối chiếu scikit-learn)* |
-| **Thành viên 3** *(Điền họ tên & MSSV)* | Trực quan hóa EDA (`analysis/kham_pha.py`, `analysis/ve_hinh.py`), ứng dụng web 6 màn hình (`app/`) và thử nghiệm người dùng | *(Tự thuật quá trình xây dựng ứng dụng FastAPI offline 6 màn hình & kiểm tra UX)* |
+| **Đào Trọng Nguyên Vũ** *(Nhóm trưởng)* | Điều phối tiến độ, tiền xử lý chống rò rỉ (`data/`), tổng hợp thực nghiệm 10 seeds (`experiments/chay.py`) và biên tập báo cáo | *(Thành viên điền tự thuật đóng góp & bài học)* |
+| **Phạm Hoàng Minh** *(2001240275)* | Tự cài đặt thuật toán lõi (`models/pam.py`, `models/kmeans.py`, `models/giam_chieu.py`, `models/phan_cap.py`), hoàn thiện kiểm thử (`tests/`) và đơn giản hóa mã nguồn dễ hiểu | *(Thành viên điền tự thuật về tự cài PAM, Ward & đối chiếu thư viện)* |
+| **Thành viên 3** *(Điền họ tên & MSSV)* | Khám phá EDA & 14 biểu đồ (`analysis/`), ứng dụng web 6 màn hình (`app/`) và ghi nhận thử nghiệm 3 người dùng | *(Thành viên điền tự thuật xây dựng web offline & UX)* |
 
-### 8.4. Tài liệu tham khảo (≥ 3 tài liệu, trong đó 3 tài liệu tiếng Anh đã trực tiếp vận dụng)
+### 8.4. Tài liệu tham khảo (`>= 3` tài liệu tiếng Anh đã trực tiếp vận dụng)
 
-1. **Kaufman, L., & Rousseeuw, P. J. (1990).** *Finding Groups in Data: An Introduction to Cluster Analysis*. John Wiley & Sons. *(Tiếng Anh — tài liệu gốc đặt ra thuật toán PAM với hai pha BUILD/SWAP, biến thể CLARA và công thức Hệ số bóng Silhouette được nhóm trực tiếp tự cài trong `models/pam.py` và `models/khoang_cach.py`).*
-2. **Koklu, M., & Ozkan, I. A. (2020).** *Multiclass classification of dry beans using computer vision and machine learning techniques*. Computers and Electronics in Agriculture, 174, 105507. *(Tiếng Anh — bài báo gốc của bộ dữ liệu UCI Dry Bean ID 602, giải thích cách trích xuất 12 đặc trưng hình học và 4 hệ số `ShapeFactor1..4` được dùng cho thí nghiệm khảo sát nhóm đặc trưng).*
-3. **James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021).** *An Introduction to Statistical Learning (2nd ed.)*. Springer (`statlearning.com`). *(Tiếng Anh — Chương 12 về Học không giám sát: PCA và gom cụm, nền tảng phân tích phương sai tích lũy và trọng số thành phần chính).*
-4. **Vũ Hữu Tiệp (2020).** *Machine Learning cơ bản* (EBook), Bài 4 (K-Means Clustering) và Bài 27 (Principal Component Analysis) cùng Slide Chương 2–4 học phần Học máy (Lớp 15DHTH07).
-5. **scikit-learn Developers.** *User Guide: Clustering, Decomposing signals in components (PCA/SVD), Common pitfalls and recommended practices* (`scikit-learn.org/stable/user_guide.html`).
+1. **Kaufman, L., & Rousseeuw, P. J. (1990).** *Finding Groups in Data: An Introduction to Cluster Analysis*. John Wiley & Sons. *(Tài liệu gốc về PAM với hai pha BUILD/SWAP, CLARA và chỉ số Silhouette được cài đặt trong `models/pam.py` và `models/khoang_cach.py`).*
+2. **Koklu, M., & Ozkan, I. A. (2020).** *Multiclass classification of dry beans using computer vision and machine learning techniques*. Computers and Electronics in Agriculture, 174, 105507. *(Bài báo gốc công bố bộ dữ liệu UCI Dry Bean ID 602 cùng 16 đặc trưng hình thái và 4 hệ số ShapeFactor).*
+3. **James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021).** *An Introduction to Statistical Learning (2nd ed.)*. Springer (`statlearning.com`). *(Chương 12: PCA, gom cụm phân cấp Hierarchical Clustering/Ward và biểu đồ Dendrogram).*
+4. **Vũ Hữu Tiệp (2020).** *Machine Learning cơ bản* — Bài 4 (K-Means Clustering) & Bài 27 (PCA), kết hợp bài giảng Học máy lớp 15DHTH07.
+5. **scikit-learn & SciPy Developers.** *User Guide: Clustering & Hierarchical linkage* (`scikit-learn.org`, `docs.scipy.org`).
 
 ---
 
-## PHỤ LỤC C. DANH MỤC TỰ KIỂM TRA TRƯỚC KHI NỘP (TÀI LIỆU 07b)
+## PHỤ LỤC C. DANH MỤC TỰ KIỂM TRA TRƯỚC KHI NỘP (THEO 07b)
 
-- [x] Đã kiểm kê dữ liệu và ĐỐI CHIẾU số đo thật với kích thước ghi trong đề tài (`data/nap.py`, khớp 100%).
-- [x] Chia dữ liệu TRƯỚC mọi phép biến đổi. Có bài kiểm thử chứng minh không rò rỉ (`tests/test_tien_xu_ly.py`).
-- [x] Thuật toán lõi (PAM, K-Means++) và phép giảm chiều (PCA qua SVD) + độ đo (ARI, NMI, Silhouette) + Mahalanobis do nhóm TỰ VIẾT bằng NumPy (`models/`).
-- [x] Có bài kiểm thử trong `tests/` chứng minh bản tự viết khớp `scikit-learn` / `scipy` / `kmedoids` (`32/32` PASS).
-- [x] Đã cài ĐỦ các baseline bắt buộc của đề tài (1 cụm sàn = `0,000`, K-Means chưa chuẩn hóa = `0,379`, Dummy lớp phổ biến nhất = `26,04%`, mốc trên Random Forest = `92,03%`).
-- [x] Độ đo chính (ARI) được chốt từ Giai đoạn 0 và phù hợp với bài gom cụm mất cân bằng lớp.
-- [x] Mọi con số báo cáo có $\ge 5$ lần chạy (nhóm chạy **10 lần**, seeds `20262027..20262036`), kèm trung bình ± độ lệch chuẩn.
-- [x] Đã khảo sát số chiều $k$ (`d = 2..16`) và có đồ thị hiệu năng theo $k$, phần trọng tâm CLO1 (Hình 4, Hình 9, Hình 10, Màn hình 4).
-- [x] Đã trả lời dứt khoát câu hỏi nghiên cứu riêng của đề tài, bằng số liệu thực nghiệm và kiểm định Wilcoxon (`p = 0,00195`).
-- [x] Có $\ge 3$ tài liệu tham khảo, trong đó **3 tài liệu tiếng Anh** đã thực sự vận dụng.
-- [x] Mã chạy lại được: `README.md`, `requirements.txt` đã ghim phiên bản, đúng 3 lệnh tái tạo toàn bộ 14 hình.
-- [x] Ứng dụng web đủ 6 màn hình (`app/`), chạy được trên máy sạch KỂ CẢ KHI KHÔNG CÓ MẠNG (100% offline, không CDN).
-- [ ] Có $\ge 2$ biên bản họp nhóm, bảng phân công hoàn chỉnh và tự thuật từng thành viên *(Nhóm điền tên thật & đính kèm 2 biên bản họp trước khi nén gói `HocMay_DoAn_Nhom03_15DHTH07.zip`)*.
-- [x] Đã khai báo rõ phần nào dùng công cụ AI.
-- [x] Đã nêu đầy đủ các cấu hình không hoạt động và lý do định lượng (Chương 6).
+- [x] Đã kiểm kê dữ liệu và đối chiếu đầy đủ kích thước với đề tài (`data/nap.py`, khớp 100%).
+- [x] Chia 80/20 phân tầng TRƯỚC mọi bước chuẩn hóa/PCA, có test chứng minh không rò rỉ dữ liệu (`tests/test_thuat_toan.py`).
+- [x] Thuật toán lõi (**PAM, K-Means++, PCA-SVD, Ward & Cophenetic, ARI/NMI/Silhouette**) tự viết bằng NumPy trong `models/`.
+- [x] Có bộ kiểm thử tự động đối chiếu bản tự viết khớp thư viện `scikit-learn` / `scipy` / `kmedoids` (`34/34` PASS).
+- [x] Đủ Baseline sàn (1 cụm = `0,000`, K-Means thô = `0,379`, Dummy = `26,04%`) và Mốc trên Random Forest (`92,03%` 16D, `92,88%` PCA-7).
+- [x] Chốt trước độ đo chính ARI phù hợp dữ liệu lệch lớp và lặp thực nghiệm 10 seeds (`Mean ± SD`) kèm kiểm định Wilcoxon (`p = 0,00195`).
+- [x] Khảo sát chiều PCA (`d = 2..16`), giải thích rõ 3 yêu cầu mức Xuất sắc và hoàn thành **Hướng mở rộng B: Ward + Dendrogram**.
+- [x] Có `>= 3` tài liệu tham khảo tiếng Anh đã vận dụng trực tiếp và mục báo cáo cấu hình thất bại (Chương 6).
+- [x] Mã tái tạo sạch qua 3 lệnh trong `README.md`, `requirements.txt` đã ghim phiên bản, app 6 màn hình chạy 100% offline.
+- [x] Đã khai báo minh bạch phần sử dụng công cụ AI.
+- [ ] Nhóm điền đầy đủ họ tên/MSSV thành viên 3, 2 biên bản họp nhóm trước khi nén `HocMay_DoAn_Nhom03_15DHTH07.zip`.

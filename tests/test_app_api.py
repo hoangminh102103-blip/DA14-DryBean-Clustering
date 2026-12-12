@@ -14,8 +14,9 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.main import app
-from models.doi_chieu import chi_so_sklearn, kmeans_sklearn, pca_sklearn
-from models.pca import khop_pca
+from models.doi_chieu import chi_so_sklearn, kmeans_sklearn, pca_sklearn, ward_scipy
+from models.giam_chieu import khop_pca
+from models.phan_cap import cat_cay, cophenetic, ward
 
 
 def test_doi_chieu_module():
@@ -30,6 +31,12 @@ def test_doi_chieu_module():
     metrics = chi_so_sklearn(X, np.zeros(100, dtype=int), km["nhan"])
     assert metrics["ari"] == 0.0
     assert -1.0 <= metrics["sil"] <= 1.0
+
+    Z_np = ward(X[:30])
+    sp_w = ward_scipy(X[:30], k=3)
+    assert np.allclose(Z_np[:, 2], sp_w["Z"][:, 2], atol=1e-9)
+    nhan_3 = cat_cay(Z_np, 3)
+    assert cophenetic(X[:30], Z_np) > 0.0 and len(nhan_3) == 30 and len(np.unique(nhan_3)) == 3
 
 
 def test_fastapi_endpoints_6_man_hinh():
@@ -114,7 +121,7 @@ def test_fastapi_endpoints_6_man_hinh():
         res_d = r_res.json()
         assert len(res_d["bang_truoc_sau"]) > 0
         assert len(res_d["kiem_dinh_wilcoxon"]) > 0
-        assert len(res_d["mahalanobis_3loi"]) == 4
+        assert len(res_d["ward_quet_k"]) == 14
 
         r_csv = client.get("/api/results/csv?table=kiem_dinh_wilcoxon")
         assert r_csv.status_code == 200
@@ -134,6 +141,23 @@ def test_fastapi_endpoints_6_man_hinh():
         assert len(m6c["km_assign"]) == 600
         assert len(m6c["med_indices"]) == 7
         assert m6c["ari_med"] > 0.4
+
+        # Hồi quy mặc định Màn 6 (n_sample=3000): PAM vượt K-Means và giữ nguyên 7 medoid khi tiêm ngoại lai
+        r_s6_clean = client.post(
+            "/api/screen6/cluster",
+            json={"k": 7, "d": 16, "chuan_hoa": True, "co_ngoai_lai": False},
+        )
+        r_s6_out = client.post(
+            "/api/screen6/cluster",
+            json={"k": 7, "d": 16, "chuan_hoa": True, "co_ngoai_lai": True},
+        )
+        assert r_s6_clean.status_code == 200 and r_s6_out.status_code == 200
+        s6_clean = r_s6_clean.json()
+        s6_out = r_s6_out.json()
+        assert len(s6_clean["km_assign"]) == 3000
+        assert s6_clean["ari_med"] > s6_clean["ari_km"]
+        assert set(s6_clean["med_indices"]) == set(s6_out["med_indices"])
+        assert s6_out["ari_med"] > s6_out["ari_km"] + 0.1
 
         # Swagger /docs tự sinh & giao diện 6 màn hình 100% offline (không CDN)
         r_docs = client.get("/docs")
@@ -188,7 +212,7 @@ def test_du_14_hinh_bao_cao():
         "hinh_11_bang_cheo_cum_giong.png",
         "hinh_12_scatter_pca2d_that_va_pam.png",
         "hinh_13_so_sanh_baseline_nhom_dac_trung_rf.png",
-        "hinh_14_mo_rong_mahalanobis.png",
+        "hinh_14_mo_rong_ward.png",
     ]
     for fn in hinh_bat_buoc:
         p = hinh_dir / fn

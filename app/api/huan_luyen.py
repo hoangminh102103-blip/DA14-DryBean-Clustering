@@ -9,9 +9,16 @@ Tuân thủ đặc tả 07b:
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
+from pathlib import Path
 from typing import Any
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -27,11 +34,23 @@ from experiments.cau_hinh import (
     TY_LE_NGOAI_LAI,
 )
 from experiments.chay import ari, bang_cheo, nmi
+from scipy.optimize import linear_sum_assignment
 from models.khoang_cach import ma_tran_khoang_cach, silhouette_theo_khoi
 from models.kmeans import kmeans
-from models.mahalanobis import can_chinh_nhan_hungarian
 from models.pam import pam
-from models.pca import chieu, khop_pca
+from models.giam_chieu import chieu, khop_pca
+
+
+def _canh_nhan_hungarian(y_true_int: np.ndarray, nhan_cum: np.ndarray) -> np.ndarray:
+    """Ánh xạ nhãn cụm về lớp thật khớp nhất bằng ghép cặp tối ưu Hungarian."""
+    n_cum = int(np.max(nhan_cum)) + 1
+    n_lop = int(np.max(y_true_int)) + 1
+    dem = np.zeros((n_cum, n_lop), dtype=np.int64)
+    np.add.at(dem, (nhan_cum, y_true_int), 1)
+    r_ind, c_ind = linear_sum_assignment(-dem)
+    anh_xa = np.argmax(dem, axis=1)
+    anh_xa[r_ind] = c_ind
+    return anh_xa[nhan_cum]
 
 router = APIRouter(prefix="/api", tags=["Màn 3 - Huấn luyện nền"])
 
@@ -80,7 +99,7 @@ def _tinh_prf_theo_lop(
         # Khi số cụm đúng bằng 7 giống: ghép cặp 1-1 tối ưu bằng Hungarian để không bị 2 cụm đè 1 giống
         lop_to_int = {lop: i for i, lop in enumerate(ten_lop)}
         y_int = np.array([lop_to_int[str(v)] for v in y_true], dtype=np.int64)
-        pred_int = can_chinh_nhan_hungarian(y_int, nhan_cum)
+        pred_int = _canh_nhan_hungarian(y_int, nhan_cum)
         y_pred = np.array([ten_lop[int(i)] for i in pred_int], dtype=object)
         giong_mat_cum: list[str] = []
     else:
@@ -265,3 +284,9 @@ def dung_huan_luyen():
     """Gửi tín hiệu dừng tác vụ huấn luyện nền hiện tại."""
     _stop_event.set()
     return {"stopping": True}
+
+
+if __name__ == "__main__":
+    routes = [r.path for r in router.routes]
+    print(f"[OK] app/api/huan_luyen.py: trạng thái='{trang_thai_huan_luyen()['status']}', routes={routes}.")
+

@@ -41,10 +41,10 @@ from experiments.cau_hinh import (
     TY_LE_NGOAI_LAI,
 )
 from experiments.chay import ari
-from models.khoang_cach import gan_gan_nhat, ma_tran_khoang_cach, silhouette_theo_khoi
+from models.khoang_cach import ma_tran_khoang_cach, silhouette_theo_khoi
 from models.kmeans import kmeans
 from models.pam import pam
-from models.pca import chieu, khop_pca
+from models.giam_chieu import chieu, khop_pca
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -58,7 +58,7 @@ class Screen6ClusterRequest(BaseModel):
     d: int = Field(default=16, ge=2, le=16, description="Số chiều PCA d (16 = đủ không gian gốc)")
     chuan_hoa: bool = Field(default=True, description="Bật/tắt chuẩn hóa Z-score")
     co_ngoai_lai: bool = Field(default=False, description="Bật/tắt tiêm 1% ngoại lai vào cột Area")
-    n_sample: int = Field(default=2400, ge=500, le=3000, description="Số hạt hiển thị trên canvas (< 5.000)")
+    n_sample: int = Field(default=3000, ge=500, le=3000, description="Số hạt hiển thị trên canvas (< 5.000)")
 
 
 @asynccontextmanager
@@ -96,7 +96,7 @@ def kiem_tra_suc_khoe():
 
 
 @app.get("/api/screen6_data", tags=["Màn 6 - Đặc thù DA-14"])
-def lay_du_lieu_man_6(n_sample: int = Query(default=2400, ge=500, le=3000)):
+def lay_du_lieu_man_6(n_sample: int = Query(default=3000, ge=500, le=3000)):
     """Trả mẫu phân tầng từ TẬP HUẤN LUYỆN (không rò rỉ tập Test, < 5.000 điểm) cho Màn hình 6."""
     ctx.nap_neu_can()
     assert ctx.X_tr is not None and ctx.y_tr is not None and ctx.Z_tr is not None and ctx.P_tr is not None
@@ -171,14 +171,17 @@ def _chay_gom_cum_man_6(req: Screen6ClusterRequest) -> dict[str, Any]:
     space_disp = space_all[idx_disp]
     y_disp = ctx.y_tr[idx_disp]
 
-    # Tọa độ vẽ 2D (PC1, PC2 cố định trên mặt phẳng sạch của Train để dễ nhìn tâm nhảy lệch)
-    coords_2d = ctx.P_tr[idx_disp, :2]
+    # Tọa độ 2D trên trục PCA chuẩn để thấy rõ tâm (+) bị ngoại lai kéo lệch
+    if req.co_ngoai_lai:
+        coords_2d = chieu(ctx.pca_mh, ap_chuan_hoa(ctx.scaler, X_nguon[idx_disp]), 2)
+    else:
+        coords_2d = ctx.P_tr[idx_disp, :2]
 
     # 3. Chạy K-Means++ tự viết (NumPy) trên mẫu hiển thị
     res_km = kmeans(space_disp, k=req.k, n_init=N_INIT_KMEANS, seed=HAT_GIONG)
     km_assign = res_km["nhan"]
 
-    # Tọa độ 2D hiển thị của k tâm K-Means (trung bình tọa độ PC1-PC2 của các hạt trong mỗi cụm)
+    # Tọa độ 2D hiển thị của k tâm K-Means
     km_centroids_2d = []
     for c in range(req.k):
         mask = km_assign == c
@@ -192,14 +195,11 @@ def _chay_gom_cum_man_6(req: Screen6ClusterRequest) -> dict[str, Any]:
         else:
             km_centroids_2d.append({"x": 0.0, "y": 0.0})
 
-    # 4. Chạy K-Medoids PAM thật (BUILD + SWAP vector hóa) trên mẫu con phân tầng n_pam=800
-    # rồi gán toàn bộ `space_disp` về medoid gần nhất (tốc độ ~0,3–0,8 giây, đúng 100% thuật toán PAM!)
-    n_pam = min(800, len(space_disp))
-    idx_pam_local = lay_mau_con(y_disp, n_mau=n_pam, seed=HAT_GIONG)
-    D_pam = ma_tran_khoang_cach(space_disp[idx_pam_local], co_khoi=512)
+    # 4. Chạy K-Medoids PAM thật (BUILD + SWAP vector hóa) trực tiếp trên toàn mẫu hiển thị
+    D_pam = ma_tran_khoang_cach(space_disp, co_khoi=1024)
     res_pam = pam(D_pam, k=req.k)
-    med_local_in_disp = [int(idx_pam_local[m]) for m in res_pam["medoid"]]
-    med_assign, _ = gan_gan_nhat(space_disp, space_disp[med_local_in_disp])
+    med_local_in_disp = [int(m) for m in res_pam["medoid"]]
+    med_assign = res_pam["nhan"]
 
     # 5. Tính ARI & Silhouette thật trên đúng không gian đang gom cụm (tự viết NumPy)
     ari_km = float(ari(y_disp, km_assign))
@@ -213,7 +213,7 @@ def _chay_gom_cum_man_6(req: Screen6ClusterRequest) -> dict[str, Any]:
         "chuan_hoa": bool(req.chuan_hoa),
         "co_ngoai_lai": bool(req.co_ngoai_lai),
         "n_diem": int(len(idx_disp)),
-        "n_pam_fit": int(n_pam),
+        "n_pam_fit": int(len(space_disp)),
         "n_swap_pam": int(res_pam["n_swap"]),
         "is_outlier": [bool(v) for v in is_outlier_disp],
         "km_assign": [int(v) for v in km_assign],
@@ -253,10 +253,4 @@ if __name__ == "__main__":
 
     print("Đang khởi chạy ứng dụng web DA-14 tại: http://127.0.0.1:8000")
     print("Tài liệu API (Swagger UI):             http://127.0.0.1:8000/docs")
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
-
-
-if __name__ == "__main__":
-    import uvicorn
-
     uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)

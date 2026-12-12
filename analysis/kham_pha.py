@@ -14,7 +14,7 @@ import seaborn as sns
 from sklearn.preprocessing import StandardScaler
 
 from data.nap import doc_va_kiem_ke
-from models.pca import khop_pca
+from models.giam_chieu import khop_pca
 
 plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial"]
 plt.rcParams["axes.unicode_minus"] = False

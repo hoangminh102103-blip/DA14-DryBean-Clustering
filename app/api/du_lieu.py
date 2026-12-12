@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+
 from fastapi import APIRouter, Query
 import numpy as np
 
@@ -61,3 +69,10 @@ def lay_mau_that(
         "ten_cot": ctx.ten_cot,
         "mau": rows,
     }
+
+
+if __name__ == "__main__":
+    tk = lay_thong_ke()
+    mau = lay_mau_that(n=5, split="train")
+    print(f"[OK] app/api/du_lieu.py: tổng={tk['so_mau']}, số cột={tk['so_dac_trung']}, lấy thử {len(mau['mau'])} mẫu train.")
+

@@ -82,4 +82,4 @@ Số điều kiện ma trận hiệp phương sai cond(Cov)  ~4.97e+06 (2230²) 
 ```
 
 - **Kết luận đối chiếu:** Số liệu thực tế **khớp hoàn toàn 100%** với toàn bộ thông số ghi trong đề tài.
-- **Lưu ý đa cộng tuyến & Mahalanobis:** Số điều kiện của ma trận chuẩn hóa $Z$ là $\text{cond}(Z) = 2229.88$ ($\sigma_{\max}/\sigma_{\min}$), dẫn tới số điều kiện của ma trận hiệp phương sai $\Sigma_Z$ đạt $\text{cond}(\Sigma_Z) = 4.97e+06$ — cần cộng điều chuẩn Tikonov ($\Sigma + \lambda I$) khi nghịch đảo cho khoảng cách Mahalanobis.
+- **Lưu ý trùng lặp thông tin:** Do 21 cặp cột tương quan rất mạnh (|r| > 0,9), 16 đặc trưng ban đầu có thể nén gọn bằng PCA (chỉ cần 4 trục giữ 95% thông tin, 7 trục giữ 99%).

@@ -1,13 +1,20 @@
+import sys
 import urllib.request
 import zipfile
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from experiments.cau_hinh import bat_utf8_console
+
+bat_utf8_console()
 
 import numpy as np
 import pandas as pd
 from scipy.io.arff import loadarff
 from sklearn.preprocessing import StandardScaler
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ARFF_PATH = ROOT_DIR / "data" / "raw" / "DryBeanDataset" / "Dry_Bean_Dataset.arff"
 DEFAULT_REPORT_PATH = ROOT_DIR / "bao_cao" / "Bao_Cao_DA14_DryBean_Buoc1.md"
 UCI_DRY_BEAN_ZIP_URL = "https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip"
@@ -185,10 +192,8 @@ def doi_chieu_va_ghi_bao_cao(df, X, y, duong_dan_bao_cao: Path | str = DEFAULT_R
         f.write("```text\n" + bang_chi_so_de_tai.to_string() + "\n```\n\n")
         f.write(f"- **Kết luận đối chiếu:** {nhan_xet_doi_chieu}\n")
         f.write(
-            "- **Lưu ý đa cộng tuyến & Mahalanobis:** Số điều kiện của ma trận chuẩn hóa $Z$ là "
-            f"$\\text{{cond}}(Z) = {cond_z:.2f}$ ($\\sigma_{{\\max}}/\\sigma_{{\\min}}$), dẫn tới số điều kiện của "
-            f"ma trận hiệp phương sai $\\Sigma_Z$ đạt $\\text{{cond}}(\\Sigma_Z) = {cond_cov:.2e}$ — cần cộng điều chuẩn "
-            "Tikonov ($\\Sigma + \\lambda I$) khi nghịch đảo cho khoảng cách Mahalanobis.\n"
+            f"- **Lưu ý trùng lặp thông tin:** Do 21 cặp cột tương quan rất mạnh (|r| > 0,9), "
+            f"16 đặc trưng ban đầu có thể nén gọn bằng PCA (chỉ cần 4 trục giữ 95% thông tin, 7 trục giữ 99%).\n"
         )
 
     print(f"\nĐã lưu báo cáo kiểm kê Bước 1 tại: {duong_dan_bao_cao}")

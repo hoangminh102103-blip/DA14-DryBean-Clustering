@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parent.parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+
 import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 
 from app.state import TEN_VIET_DAC_TRUNG, THU_MUC_BANG, ctx
 from experiments.cau_hinh import HAT_GIONG
-from models.pca import chieu, dung_nguoc, k_giu, phuong_sai_tich_luy
+from models.giam_chieu import chieu, dung_nguoc, k_giu, phuong_sai_tich_luy
 
 router = APIRouter(prefix="/api", tags=["Màn 4 - Giảm chiều PCA (CLO1)"])
 
@@ -38,7 +46,7 @@ def lay_phuong_sai_va_hieu_nang():
     s_k7 = bang_sach[(bang_sach["kc"] == 7) & (bang_sach["thuat_toan"] == "pam")].sort_values("d")
 
     duong_hieu_nang = []
-    for d in range(2, 17):
+    for d in sorted(int(x) for x in set(p_k7["d"]).intersection(k_k7["d"]).intersection(s_k7["d"])):
         rp = p_k7[p_k7["d"] == d].iloc[0]
         rk = k_k7[k_k7["d"] == d].iloc[0]
         rs = s_k7[s_k7["d"] == d].iloc[0]
@@ -129,3 +137,9 @@ def lay_phan_tich_pca(
         "so_pc_hien_thi": n_show,
         "loadings": loadings,
     }
+
+
+if __name__ == "__main__":
+    kq = lay_phan_tich_pca(k=7, n_sample=500)
+    print(f"[OK] app/api/giam_chieu.py: PCA k=7 giữ {kq['phuong_sai_tich_luy_pct']}% phương sai, MSE={kq['mse_dung_nguoc_test']}.")
+

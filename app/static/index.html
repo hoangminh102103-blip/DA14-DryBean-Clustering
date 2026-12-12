@@ -96,11 +96,11 @@
             <span class="pipe-arrow">→</span>
             <div class="pipe-step"><strong>2. Chia 80/20 TRƯỚC</strong>Phân tầng 7 giống (10.888 / 2.723)</div>
             <span class="pipe-arrow">→</span>
-            <div class="pipe-step"><strong>3. Chuẩn hóa + PCA</strong>Khớp CHỈ trên Train (<code>models/pca.py</code>)</div>
+            <div class="pipe-step"><strong>3. Chuẩn hóa + PCA</strong>Khớp CHỈ trên Train (<code>models/giam_chieu.py</code>)</div>
             <span class="pipe-arrow">→</span>
             <div class="pipe-step"><strong>4. PAM vs K-Means</strong>Tự viết NumPy, 10 seeds + tiêm 1% nhiễu</div>
             <span class="pipe-arrow">→</span>
-            <div class="pipe-step"><strong>5. Kiểm chứng</strong>Wilcoxon p &lt; 0,05, RF mốc trên, Mahalanobis</div>
+            <div class="pipe-step"><strong>5. Kiểm chứng</strong>Wilcoxon p &lt; 0,05, RF mốc trên, Gom cụm Ward</div>
           </div>
         </div>
 
@@ -322,7 +322,8 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a class="btn" href="/api/results/csv?table=bang_truoc_sau" download>⬇ Tải CSV Trước–Sau</a>
               <a class="btn" href="/api/results/csv?table=kiem_dinh_wilcoxon" download>⬇ Tải CSV Wilcoxon</a>
-              <a class="btn" href="/api/results/csv?table=mo_rong_mahalanobis_bang3loi" download>⬇ Tải CSV Mahalanobis</a>
+              <a class="btn" href="/api/results/csv?table=mo_rong_ward_quet_k" download>⬇ Tải CSV Ward (k=2..15)</a>
+              <a class="btn" href="/api/results/csv?table=mo_rong_ward_7giong" download>⬇ Tải CSV Cây 7 Giống</a>
             </div>
           </div>
         </div>
@@ -379,11 +380,11 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-head"><h2 class="card-title">Hướng mở rộng A: So sánh Euclid vs Mahalanobis (PAM, k = 7)</h2></div>
+            <div class="card-head"><h2 class="card-title">Hướng mở rộng B: Gom cụm phân cấp Ward &amp; Cắt cây (k = 2..15)</h2></div>
             <div class="table-wrap">
               <table class="tabular">
-                <thead><tr><th>Phương pháp đo khoảng cách</th><th>ARI (Mean ± SD)</th><th>NMI (Mean ± SD)</th><th>Silhouette</th></tr></thead>
-                <tbody id="m5MahalBody"></tbody>
+                <thead><tr><th>Số cụm k</th><th>ARI (Ward)</th><th>Silhouette</th><th>Chiều cao cắt cây</th></tr></thead>
+                <tbody id="m5WardBody"></tbody>
               </table>
             </div>
           </div>
