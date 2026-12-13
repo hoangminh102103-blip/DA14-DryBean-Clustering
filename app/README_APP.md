@@ -12,6 +12,8 @@ python experiments/chay.py --tat-ca
 uvicorn app.main:app --reload
 ```
 
+> *Cách 1-click (tự nhận `.venv` / Python hệ thống & tự mở trình duyệt):* Chạy `python app/main.py` hoặc double-click `CHAY_WEB.bat` ở thư mục gốc.
+
 Sau đó mở trình duyệt tại:
 - **Ứng dụng 6 màn hình chính:** `http://127.0.0.1:8000`
 - **Tài liệu API tự sinh (Swagger UI):** `http://127.0.0.1:8000/docs`

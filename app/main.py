@@ -2,6 +2,8 @@
 
 Khởi chạy cục bộ (chạy 100% offline, không cần internet):
     uvicorn app.main:app --reload
+Hoặc chạy trực tiếp (tự nhận `.venv` / Python hệ thống đã cài thư viện & tự mở trình duyệt):
+    python app/main.py
 
 Tài liệu OpenAPI tự sinh: http://127.0.0.1:8000/docs
 Giao diện 6 màn hình:     http://127.0.0.1:8000/
@@ -13,9 +15,18 @@ Nguyên tắc kiến trúc 07b:
 
 from __future__ import annotations
 
+import argparse
+import importlib.util
 import json
+import os
+import socket
+import subprocess
 import sys
 import threading
+import time
+import urllib.error
+import urllib.request
+import webbrowser
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -23,6 +34,57 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
+
+_THU_VIEN_BAT_BUOC = ("fastapi", "uvicorn", "numpy", "pandas", "scipy", "sklearn", "joblib")
+
+
+def _bao_dam_moi_truong_chay() -> None:
+    """Bảo đảm chạy đúng thư mục gốc và đúng môi trường đã cài thư viện.
+
+    - Nếu Python hiện tại đã cài đủ thư viện (ví dụ sau `pip install -r requirements.txt`),
+      chạy thẳng không phụ thuộc `.venv`.
+    - Nếu Python hệ thống chưa cài thư viện nhưng có `.venv` cục bộ, tự chuyển sang `.venv`.
+    """
+    thieu = [ten for ten in _THU_VIEN_BAT_BUOC if importlib.util.find_spec(ten) is None]
+    if thieu:
+        ung_vien_venv = (
+            ROOT_DIR / ".venv" / "Scripts" / "python.exe",
+            ROOT_DIR / ".venv" / "bin" / "python",
+        )
+        venv_py = next((p for p in ung_vien_venv if p.exists()), None)
+        dang_o_venv = venv_py is not None and Path(sys.executable).resolve() == venv_py.resolve()
+
+        if venv_py is not None and not dang_o_venv and os.environ.get("_DA14_REEXEC") != "1":
+            env = os.environ.copy()
+            env["_DA14_REEXEC"] = "1"
+            py_path = env.get("PYTHONPATH", "")
+            env["PYTHONPATH"] = f"{ROOT_DIR}{os.pathsep}{py_path}" if py_path else str(ROOT_DIR)
+            print(f"[Khoi chay] Chuyen sang moi truong .venv: {venv_py}")
+            try:
+                rc = subprocess.run(
+                    [str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]],
+                    cwd=str(ROOT_DIR),
+                    env=env,
+                ).returncode
+            except KeyboardInterrupt:
+                rc = 0
+            sys.exit(rc)
+
+        print(f"[LOI] Python hien tai ({sys.executable}) thieu thu vien: {', '.join(thieu)}")
+        print("Hay cai thu vien theo huong dan roi chay lai:")
+        print(f'    cd "{ROOT_DIR}"')
+        print("    pip install -r requirements.txt")
+        print("    python app/main.py")
+        sys.exit(1)
+
+    os.chdir(ROOT_DIR)
+    py_path = os.environ.get("PYTHONPATH", "")
+    if str(ROOT_DIR) not in py_path.split(os.pathsep):
+        os.environ["PYTHONPATH"] = f"{ROOT_DIR}{os.pathsep}{py_path}" if py_path else str(ROOT_DIR)
+
+
+if __name__ == "__main__":
+    _bao_dam_moi_truong_chay()
 
 from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse
@@ -248,9 +310,71 @@ def trang_chu():
     return FileResponse(str(STATIC_DIR / "index.html"))
 
 
+def _kiem_tra_server_da14(host: str, port: int, timeout: float = 0.6) -> bool:
+    """Trả True nếu cổng đích đang chạy sẵn máy chủ Web DA-14."""
+    try:
+        with urllib.request.urlopen(f"http://{host}:{port}/api/health", timeout=timeout) as resp:
+            if resp.status != 200:
+                return False
+            du_lieu = json.loads(resp.read().decode("utf-8"))
+            return du_lieu.get("status") == "ok" and "so_mau" in du_lieu
+    except (OSError, urllib.error.URLError, ValueError):
+        return False
+
+
+def _chon_cong_kha_dung(host: str, cong_mac_dinh: int = 8000) -> int:
+    """Giữ cổng 8000 nếu còn trống; tự tìm cổng kế tiếp (8001..8010) nếu cổng 8000 bị chiếm."""
+    for port in range(cong_mac_dinh, cong_mac_dinh + 11):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind((host, port))
+                return port
+            except OSError:
+                continue
+    return cong_mac_dinh
+
+
+def _doi_va_mo_trinh_duyet(url: str, host: str, port: int, timeout_s: float = 20.0) -> None:
+    """Chờ máy chủ FastAPI sẵn sàng rồi mới tự động mở đúng 1 tab trình duyệt."""
+    han = time.monotonic() + timeout_s
+    while time.monotonic() < han:
+        if _kiem_tra_server_da14(host, port, timeout=0.5):
+            webbrowser.open(url, new=2)
+            return
+        time.sleep(0.25)
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    print("Đang khởi chạy ứng dụng web DA-14 tại: http://127.0.0.1:8000")
-    print("Tài liệu API (Swagger UI):             http://127.0.0.1:8000/docs")
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+    parser = argparse.ArgumentParser(description="Khoi chay ung dung web 6 man hinh DA-14")
+    parser.add_argument("--port", type=int, default=8000, help="Cong HTTP (mac dinh 8000)")
+    parser.add_argument("--no-browser", action="store_true", help="Khong tu dong mo trinh duyet")
+    args, _ = parser.parse_known_args()
+
+    host = "127.0.0.1"
+    tu_mo = (not args.no_browser) and (os.environ.get("DA14_NO_BROWSER") != "1")
+
+    if _kiem_tra_server_da14(host, args.port):
+        url = f"http://{host}:{args.port}"
+        print(f"Ung dung web DA-14 dang chay san tai: {url}")
+        if tu_mo:
+            webbrowser.open(url, new=2)
+        sys.exit(0)
+
+    cong = _chon_cong_kha_dung(host, args.port)
+    url = f"http://{host}:{cong}"
+    print(f"Dang khoi chay ung dung web DA-14 tai: {url}")
+    print(f"Tai lieu API (Swagger UI):             {url}/docs")
+
+    if tu_mo:
+        threading.Thread(
+            target=_doi_va_mo_trinh_duyet,
+            args=(url, host, cong),
+            daemon=True,
+        ).start()
+
+    try:
+        uvicorn.run("app.main:app", host=host, port=cong, reload=True)
+    except KeyboardInterrupt:
+        pass

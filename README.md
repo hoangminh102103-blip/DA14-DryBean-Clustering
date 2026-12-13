@@ -28,8 +28,9 @@ python analysis/ve_hinh.py
   ```
 - **Mở ứng dụng Web 6 màn hình (chạy 100% offline, không cần Internet/CDN):**
   ```bash
+  # Bấm Run trên app/main.py, double-click CHAY_WEB.bat, hoặc chạy lệnh:
   python app/main.py
-  # Mở trình duyệt tại: http://127.0.0.1:8000
+  # Tự động mở trình duyệt tại: http://127.0.0.1:8000 (hoặc dùng: uvicorn app.main:app --reload)
   ```
 
 ---
